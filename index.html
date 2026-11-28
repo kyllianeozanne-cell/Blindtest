@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blind Test</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#2b1055,#7b2ff7 60%,#f107a3) fixed;color:#fff;min-height:100vh}
+main{max-width:440px;margin:0 auto;padding:20px 16px 40px}
+h1{text-align:center;font-size:2rem;margin:8px 0 18px}
+h2{font-size:1.1rem;margin:14px 0 8px;text-align:center}
+.card{background:#ffffff1f;border-radius:20px;padding:16px;margin-bottom:12px}
+input[type=text],select{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;margin-bottom:10px;background:#fff;color:#222}
+button{width:100%;padding:15px;border:0;border-radius:14px;font-size:1rem;font-weight:700;background:#ffd60a;color:#222;margin-top:8px;cursor:pointer}
+button.alt{background:#ffffff33;color:#fff}
+button:disabled{opacity:.55}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+.emos button{margin:0;padding:8px 0;font-size:1.4rem;background:#ffffff22}
+.emos button.on{background:#ffd60a}
+label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
+.av{width:42px;height:42px;border-radius:50%;background:#fff3;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.row b{flex:1}
+.bar{height:12px;background:#fff3;border-radius:9px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:#ffd60a;width:100%}
+.choice{background:#fff;color:#222;text-align:left}
+.choice.sel{outline:4px solid #ffd60a}
+.choice.good{background:#34d399}
+.choice.bad{background:#fb7185}
+.small{font-size:.85rem;opacity:.85;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main><h1>🎧 Blind Test</h1><div id="app"></div></main>
+<audio id="snd" playsinline preload="auto"></audio>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ---------- Catalogue : "Artiste|Titre|Année" ----------
+const CAT={
+rapfr:{nom:"Rap français",poids:5,l:`IAM|Je danse le mia|1993
+MC Solaar|Caroline|1991
+Suprême NTM|Ma Benz|1998
+113|Tonton du bled|1999
+Sniper|Gravé dans la roche|2006
+Diam's|La boulette|2004
+Booba|DKR|2004
+Rohff|Qui est l'exemple|2006
+Sinik|L'assassin|2005
+La Fouine|Du ferme|2009
+Soprano|Halla Halla|2007
+Sexion d'Assaut|Désolé|2010
+Maître Gims|Bella|2012
+Orelsan|Basique|2017
+Nekfeu|On verra|2015
+PNL|Au DD|2019
+Jul|Tchikita|2015
+13 Organisé|Bande organisée|2020
+Ninho|Lettre à une femme|2017
+Niska|Réseaux|2017
+Damso|Macarena|2017
+Lomepal|Trop beau|2017
+Bigflo & Oli|Dommage|2017
+Black M|Sur ma route|2014
+Gradur|Ne reviens pas|2015
+Naps|La kiffance|2021
+Tiakola|Meuda|2022
+Gazo|Die|2021
+SDM|Bolide allemand|2021
+Werenoi|Laboratoire|2021
+PLK|Petrouchka|2018
+Hamza|Fade Up|2022
+Youssoupha|On se connaît|2012
+Kery James|Banlieusards|2008
+Lacrim|A.W.A|2012
+Gazo|Haine&Sex|2021
+Ninho|Jefe|2021`},
+varfr:{nom:"Variété française 80 à aujourd'hui",poids:3,l:`Jean-Jacques Goldman|Je te donne|1985
+France Gall|Ella, elle l'a|1987
+Daniel Balavoine|L'Aziza|1985
+Indochine|L'aventurier|1982
+Téléphone|Un autre monde|1984
+Images|Les démons de minuit|1986
+Début de Soirée|Nuit de folie|1987
+Mylène Farmer|Désenchantée|1986
+Francis Cabrel|Je l'aime à mourir|1979
+Patrick Bruel|Casser la voix|1991
+Florent Pagny|Savoir aimer|1997
+Pascal Obispo|Lucie|1996
+Louise Attaque|J't'emmène au vent|1997
+Calogero|En apesanteur|2002
+Christophe Maé|On s'attache|2007
+Zaz|Je veux|2010
+Stromae|Alors on danse|2009
+Kendji Girac|Andalouse|2014
+Louane|Jour 1|2014
+Vianney|Je m'en vais|2016
+Angèle|Balance ton quoi|2018
+Clara Luciani|La grenade|2018
+Aya Nakamura|Djadja|2018
+Slimane|Mon amour|2023
+Pierre de Maere|Un jour je marierai un ange|2022
+Zaho de Sagazan|La symphonie des éclairs|2023
+Gold|Capitaine abandonné|1985
+Desireless|Voyage voyage|1986
+Vanessa Paradis|Joe le taxi|1987
+Lara Fabian|Je t'aime|1997
+Larusso|Tu m'oublieras|1998
+Hélène Ségara|Il y a trop de gens qui t'aiment|1999
+Alizée|Moi... Lolita|2000
+Garou|Seul|2000
+Kyo|Dernière danse|2003
+Juliette Armanet|Le dernier jour du disco|2021
+Hoshi|Amour censure|2020`},
+y70:{nom:"Classiques 70",poids:1,l:`Claude François|Alexandrie Alexandra|1977
+Michel Sardou|La maladie d'amour|1973
+Joe Dassin|L'été indien|1975
+Michel Berger|La groupie du pianiste|1980
+ABBA|Dancing Queen|1976
+Bee Gees|Stayin' Alive|1977
+Queen|Bohemian Rhapsody|1975
+Gloria Gaynor|I Will Survive|1978
+Boney M.|Daddy Cool|1976
+Earth, Wind & Fire|September|1978
+Claude François|Le lundi au soleil|1972
+Michel Fugain|Une belle histoire|1972
+Joe Dassin|Les Champs-Élysées|1970
+Patrick Hernandez|Born to Be Alive|1978
+Donna Summer|Hot Stuff|1979
+Village People|Y.M.C.A.|1978`},
+us:{nom:"Hits internationaux",poids:2,l:`Michael Jackson|Billie Jean|1982
+Madonna|Like a Virgin|1984
+a-ha|Take On Me|1985
+Nirvana|Smells Like Teen Spirit|1991
+Britney Spears|...Baby One More Time|1998
+Eminem|Without Me|2002
+50 Cent|In da Club|2003
+Beyoncé|Crazy in Love|2003
+Rihanna|Umbrella|2007
+The Black Eyed Peas|I Gotta Feeling|2009
+Mark Ronson|Uptown Funk|2014
+Ed Sheeran|Shape of You|2017
+The Weeknd|Blinding Lights|2019
+Drake|God's Plan|2018
+Kendrick Lamar|HUMBLE.|2017
+Travis Scott|SICKO MODE|2018
+Dua Lipa|Levitating|2020
+Miley Cyrus|Flowers|2023
+Cyndi Lauper|Girls Just Want to Have Fun|1983
+Whitney Houston|I Wanna Dance with Somebody|1987
+Haddaway|What Is Love|1993
+Coolio|Gangsta's Paradise|1995
+Spice Girls|Wannabe|1996
+2Pac|California Love|1995`}
+};
+
+// ---------- Catégories proposées ----------
+const TOUS=Object.entries(CAT).flatMap(([g,c])=>c.l.split("\n").map(x=>{const[a,t,an]=x.split("|");return{a,t,an:+an,g}}));
+const entre=(d,f)=>x=>x.an>=d&&x.an<=f;
+const THEMES={
+tout:["🎲 Tout mélangé",()=>true],
+a70:["🪩 Années 70",entre(1970,1979)],
+a80:["📼 Années 80",entre(1980,1989)],
+a90:["💿 Années 90",entre(1990,1999)],
+a00:["📱 Années 2000",entre(2000,2009)],
+a10:["🎧 Années 2010",entre(2010,2019)],
+a20:["🚀 2020 à 2026",entre(2020,2026)],
+rap:["🎤 Rap français",x=>x.g==="rapfr"],
+var:["🇫🇷 Variété française",x=>x.g==="varfr"],
+inter:["🌍 International",x=>x.g==="us"||(x.g==="y70"&&/ABBA|Bee Gees|Queen|Gaynor|Boney|Earth|Hernandez|Donna|Village/.test(x.a))]
+};
+
+// ---------- Outils ----------
+const $=s=>document.querySelector(s), app=$("#app"), snd=$("#snd");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const DUREE=30;
+const hash=new URLSearchParams(location.hash.slice(1));
+const cfg={u:"https://tpipsurqwswnhqeneluk.supabase.co",k:"sb_publishable_oqdSfjEg1w5gA4w-_pn_SA_avgSCJOG"};
+let salon=hash.get("s"), hote=!salon;
+let me=load("bt_me",null);
+const id=sessionStorage.getItem("bt_id")||Math.random().toString(36).slice(2,10);
+sessionStorage.setItem("bt_id",id);
+let canal, joueurs={}, scores={}, manche=null, timer=null, fin=null;
+let partie=[], num=0, reponses={}, revele=false;
+
+const avatar=p=>`<span class="av">${p.photo&&p.photo.startsWith("data:image/")?`<img src="${esc(p.photo)}" alt="">`:esc(p.emoji||"🎵")}</span>`;
+
+// ---------- 2. Profil ----------
+function ecranProfil(){
+ const emos=["🦊","🐼","🦁","🐸","🦄","🐙","😎","👑","🔥","💃","🕺","🎤"];
+ let p=me||{nom:"",pseudo:"",emoji:"🦊",photo:""};
+ app.innerHTML=`<div class="card"><h2>Ton profil</h2>
+ <input type="text" id="nom" maxlength="20" placeholder="Prénom" value="${esc(p.nom)}">
+ <input type="text" id="pseudo" maxlength="16" placeholder="Pseudo" value="${esc(p.pseudo)}">
+ <div class="emos">${emos.map(e=>`<button data-e="${e}" class="${!p.photo&&e===p.emoji?"on":""}">${e}</button>`).join("")}</div>
+ <p class="small">ou ta photo :</p><input type="file" id="photo" accept="image/*">
+ <button id="go">${hote?"Créer le salon":"Rejoindre la partie"}</button></div>`;
+ app.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{p.emoji=b.dataset.e;p.photo="";
+  app.querySelectorAll("[data-e]").forEach(x=>x.classList.toggle("on",x===b))});
+ $("#photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const m=Math.min(img.width,img.height);
+   c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);
+   p.photo=c.toDataURL("image/jpeg",.7);URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(f)};
+ $("#go").onclick=()=>{p.nom=$("#nom").value.trim();p.pseudo=$("#pseudo").value.trim();
+  if(!p.pseudo)return alert("Choisis un pseudo.");
+  me=p;save("bt_me",me);debloquerSon();$("#go").disabled=true;connecter()};
+}
+// Les téléphones exigent un premier toucher avant de jouer du son
+function debloquerSon(){
+ snd.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+ snd.play().catch(()=>{});
+}
+
+// ---------- 3. Connexion temps réel ----------
+function connecter(){
+ if(!window.supabase)return alert("Pas de connexion internet.");
+ if(!salon)salon=Math.random().toString(36).slice(2,7);
+ const sb=window.supabase.createClient(cfg.u,cfg.k);
+ canal=sb.channel("bt-"+salon,{config:{presence:{key:id}}});
+ canal.on("presence",{event:"sync"},()=>{
+   joueurs={};for(const[k,v]of Object.entries(canal.presenceState()))joueurs[k]=v[0];
+   if(!manche&&!fin)ecranSalon();
+   if(hote&&manche&&!revele)verifierTous();
+  })
+  .on("presence",{event:"join"},({key})=>{ // quelqu'un revient en cours de partie
+   if(hote&&key!==id&&manche&&!fin)setTimeout(()=>envoyer("manche",manche),500)})
+  .on("broadcast",{event:"manche"},({payload})=>jouer(payload))
+  .on("broadcast",{event:"reponse"},({payload})=>{if(hote)recevoir(payload)})
+  .on("broadcast",{event:"resultat"},({payload})=>resultat(payload))
+  .on("broadcast",{event:"fin"},({payload})=>podium(payload))
+  .subscribe(async s=>{
+   if(s==="SUBSCRIBED")await canal.track({pseudo:me.pseudo,emoji:me.emoji,photo:me.photo,hote});
+   if(s==="CHANNEL_ERROR"||s==="TIMED_OUT")app.innerHTML=`<div class="card">Connexion impossible. Vérifie ta connexion internet.<button onclick="location.reload()">Réessayer</button></div>`;
+  });
+}
+const envoyer=(event,payload)=>canal.send({type:"broadcast",event,payload});
+
+// ---------- 4. Salon ----------
+function ecranSalon(){
+ const ancien={n:$("#n")?.value,th:$("#th")?.value};
+ app.innerHTML=`<div class="card"><h2>Dans le salon</h2>${Object.values(joueurs).map(j=>`<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b>${j.hote?"👑":""}</div>`).join("")}</div>
+ ${hote?`<div class="card"><button id="inv">📨 Partager l'invitation</button><br><br>
+ <select id="th">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
+ <select id="n"><option value="5">5 manches</option><option value="10" selected>10 manches</option><option value="15">15 manches</option></select>
+ <button id="start">▶️ Lancer la partie</button></div>`:`<p class="small">En attente du lancement… 👑</p>`}
+ <button class="alt" id="test">🔊 Tester le son (pendant l'appel)</button>`;
+ $("#test").onclick=tester;
+ if(!hote)return;
+ if(ancien.n)$("#n").value=ancien.n;
+ if(ancien.th)$("#th").value=ancien.th;
+ $("#inv").onclick=async()=>{const url=location.origin+location.pathname+"#"+new URLSearchParams({s:salon});
+  try{if(navigator.share)await navigator.share({title:"Blind Test",text:"Viens me battre au blind test 🎧",url});
+   else{await navigator.clipboard.writeText(url);alert("Lien copié !")}}catch(e){if(e.name!=="AbortError")prompt("Copie ce lien :",url)}};
+ $("#start").onclick=lancer;
+}
+
+// ---------- 5. Musiques (extraits officiels iTunes, 30 s) ----------
+function itunes(q){return new Promise(ok=>{
+ const cb="it"+Math.random().toString(36).slice(2), s=document.createElement("script");
+ const clore=r=>{clearTimeout(t);s.remove();window[cb]=()=>{};ok(r)};
+ const t=setTimeout(()=>clore([]),6000);
+ window[cb]=d=>clore(d.results||[]);
+ s.onerror=()=>clore([]);
+ s.src=`https://itunes.apple.com/search?country=FR&media=music&entity=song&limit=8&term=${encodeURIComponent(q)}&callback=${cb}`;
+ document.body.appendChild(s);
+});}
+async function extrait([artiste,titre]){
+ const res=await itunes(artiste+" "+titre);
+ const r=res.find(x=>x.previewUrl&&norm(x.trackName).includes(norm(titre))
+  &&!/karaok|tribute|cover|instrumental/i.test(x.artistName+" "+x.trackName+" "+x.collectionName)
+  &&(norm(x.artistName).includes(norm(artiste))||norm(artiste).includes(norm(x.artistName))));
+ // certains titres sont crédités à un autre artiste principal : on exige au moins le titre exact
+ const r2=r||res.find(x=>x.previewUrl&&norm(x.trackName).startsWith(norm(titre))&&norm(x.artistName+x.trackName).includes(norm(artiste)));
+ return r2?r2.previewUrl:null;
+}
+async function tester(){
+ const b=$("#test");b.textContent="Chargement…";
+ const url=await extrait(["Stromae","Alors on danse"]);
+ if(!url){b.textContent="❌ Extrait introuvable, réessaie";return}
+ b.textContent="👉 Toucher pour écouter";
+ b.onclick=()=>{snd.src=url;snd.play().then(()=>{b.textContent="Tu entends ? Elle aussi doit tester";setTimeout(()=>snd.pause(),6000)}).catch(()=>b.textContent="❌ Le téléphone bloque le son")};
+}
+
+// ---------- 6. Déroulement (côté hôte) ----------
+async function lancer(){
+ const [nomTheme,filtre]=THEMES[$("#th").value];
+ const n=+$("#n").value, b=$("#start");b.disabled=true;b.textContent="Préparation des musiques…";
+ const poids=x=>$("#th").value==="tout"?CAT[x.g].poids/CAT[x.g].l.split("\n").length:1;
+ // tirage pondéré (la fin de la pile sort en premier)
+ const pile=TOUS.filter(filtre).map(x=>[Math.random()**(1/poids(x)),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]), nom=x=>x.a+" - "+x.t;
+ partie=[];let essais=0;
+ while(partie.length<n&&pile.length&&essais++<n+8){
+  const m=pile.pop(), url=await extrait([m.a,m.t]);
+  if(!url)continue;
+  // fausses réponses du même genre, pour ne pas rendre la bonne évidente
+  const faux=mix(TOUS.filter(x=>x.g===m.g&&x!==m)).slice(0,3).map(nom);
+  const choix=mix([nom(m),...faux]);
+  partie.push({url,choix,bon:choix.indexOf(nom(m)),cat:nomTheme});
+  b.textContent=`Préparation… ${partie.length}/${n}`;
+ }
+ if(!partie.length){b.disabled=false;b.textContent="▶️ Réessayer";return alert("Musiques indisponibles, attends une minute.")}
+ scores={};num=0;fin=null;suivante();
+}
+function suivante(){
+ if(num>=partie.length){const f={scores,joueurs};envoyer("fin",f);return podium(f)}
+ reponses={};revele=false;
+ const m={...partie[num],num:num+1,total:partie.length};num++;
+ envoyer("manche",m);jouer(m);
+}
+function recevoir(r){
+ if(!manche||r.num!==manche.num||revele||reponses[r.id])return;
+ reponses[r.id]=r;verifierTous();
+}
+function verifierTous(){
+ const ids=Object.keys(joueurs);
+ if(ids.length&&ids.every(i=>reponses[i]))reveler();
+}
+function reveler(){
+ if(revele)return;revele=true;
+ const gains={};
+ for(const[i,r]of Object.entries(reponses)){
+  gains[i]=r.choix===manche.bon?100+Math.round(100*Math.max(0,DUREE-r.temps)/DUREE):0;
+ }
+ for(const i of Object.keys(joueurs))scores[i]=(scores[i]||0)+(gains[i]||0);
+ const p={num:manche.num,total:manche.total,bon:manche.bon,gains,scores,joueurs};
+ envoyer("resultat",p);resultat(p);
+}
+
+// ---------- 7. Écrans de jeu (tout le monde) ----------
+function jouer(m){
+ if(manche&&manche.num===m.num&&!fin)return; // déjà en cours
+ manche=m;fin=null;clearInterval(timer);
+ let debut=null, choisi=null;
+ app.innerHTML=`<p class="small">Manche ${m.num}/${m.total} · ${esc(m.cat)}</p><div class="bar"><i id="b"></i></div>
+ <h2 id="t">🎶 Chargement…</h2><button class="alt" id="play" hidden>👉 Toucher pour écouter</button>
+ ${m.choix.map((c,i)=>`<button class="choice" data-i="${i}" disabled>${esc(c)}</button>`).join("")}`;
+ const boutons=[...app.querySelectorAll(".choice")];
+ const demarrer=()=>{if(debut)return;debut=Date.now();boutons.forEach(b=>b.disabled=choisi!==null);
+  $("#play").hidden=true;
+  timer=setInterval(()=>{const reste=Math.max(0,DUREE-(Date.now()-debut)/1000);
+   if($("#t"))$("#t").textContent=choisi===null?`⏱️ ${Math.ceil(reste)} s`:"Réponse envoyée ✅";
+   if($("#b"))$("#b").style.width=reste/DUREE*100+"%";
+   if(!reste){clearInterval(timer);boutons.forEach(b=>b.disabled=true);snd.pause()}},200)};
+ snd.onplaying=demarrer;
+ snd.src=m.url;
+ const bloque=()=>{if(!debut&&manche===m&&$("#play")){$("#play").hidden=false;$("#t").textContent="Son en pause"}};
+ snd.play().catch(bloque);
+ setTimeout(bloque,3000);
+ $("#play").onclick=()=>snd.play().catch(()=>{demarrer()}); // si le son est impossible, on peut quand même répondre
+ boutons.forEach(b=>b.onclick=()=>{choisi=+b.dataset.i;b.classList.add("sel");boutons.forEach(x=>x.disabled=true);
+  const r={id,num:m.num,choix:choisi,temps:(Date.now()-debut)/1000};
+  if(hote)recevoir(r);else envoyer("reponse",r)});
+ // l'hôte clôt la manche même si quelqu'un ne répond pas
+ if(hote)setTimeout(()=>{if(manche===m)reveler()},(DUREE+5)*1000);
+}
+const classement=(s,j)=>Object.keys({...j,...s}).sort((a,b)=>(s[b]||0)-(s[a]||0));
+function resultat(p){
+ if(!manche||manche.num!==p.num)return;
+ clearInterval(timer);snd.onplaying=null;
+ const boutons=app.querySelectorAll(".choice");
+ boutons.forEach((b,i)=>{b.disabled=true;if(i===p.bon)b.classList.add("good");else if(b.classList.contains("sel"))b.classList.add("bad")});
+ if($("#t"))$("#t").textContent=p.gains[id]?`Bravo ! +${p.gains[id]} 🎉`:"Raté 😅";
+ if($("#play"))$("#play").hidden=true;
+ const d=document.createElement("div");d.className="card";
+ d.innerHTML=classement(p.scores,p.joueurs).map(i=>{const j=p.joueurs[i]||{pseudo:"Parti"};
+  return `<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b>${p.scores[i]||0} pts</div>`}).join("")
+  +(hote?`<button id="next">${p.num<p.total?"Manche suivante ➡️":"Voir le gagnant 🏆"}</button>`:"");
+ app.appendChild(d);
+ if(hote)$("#next").onclick=()=>{$("#next").disabled=true;suivante()};
+ d.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function podium(p){
+ fin=p;manche=null;clearInterval(timer);snd.pause();
+ const o=classement(p.scores,p.joueurs), top=p.scores[o[0]]||0;
+ const gagnants=o.filter(i=>(p.scores[i]||0)===top).map(i=>esc(p.joueurs[i]?.pseudo||"?"));
+ app.innerHTML=`<div class="card"><h2>🏆 ${gagnants.length>1?"Égalité : "+gagnants.join(" et "):gagnants[0]+" gagne !"}</h2>
+ ${o.map((i,k)=>{const j=p.joueurs[i]||{pseudo:"Parti"};return `<div class="row">${["🥇","🥈","🥉"][k]||k+1}${avatar(j)}<b>${esc(j.pseudo)}</b>${p.scores[i]||0} pts</div>`}).join("")}
+ ${hote?`<button id="re">🔁 Revanche</button>`:`<p class="small">L'hôte peut lancer une revanche.</p>`}</div>`;
+ if(hote)$("#re").onclick=()=>{fin=null;ecranSalon()};
+}
+
+ecranProfil();
+</script>
+</body>
+</html>
