@@ -202,7 +202,7 @@ function pbResultats(r){
  app.innerHTML=`<h2>Lettre ${esc(r.lettre)} · manche ${r.num}/${r.total}</h2>
  <p class="small">Touche ✅ / ❌ sur les mots de l'autre pour valider ou refuser.</p><br>
  ${r.cats.map((cat,k)=>`<div class="card"><h2>${esc(cat)}</h2>${ids.map(i=>{const c=r.cases[i][k];
-  return `<div class="row"><div style="flex:1"><small>${esc(nomDe(i,r.joueurs))}</small><br><b>${esc(c.mot||"—")}</b><br><small>${esc(c.note)}</small></div><span>${c.pts} pts</span>
+  return `<div class="row"><div style="flex:1"><small>${esc(nomDe(i,r.joueurs))}</small><br><b>${esc(c.mot||"—")}</b><br><small>${esc(c.note)}</small>${c.ok?"":(e=>e?`<br><small class="idee">💡 Exemple : ${esc(e)}</small>`:"")(exemple(cat,r.lettre,ids.map(j=>r.cases[j][k].mot),r.gid))}</div><span>${c.pts} pts</span>
   <button class="juge" data-i="${esc(i)}" data-k="${k}" ${i===id&&!seul?"disabled":""}>${c.ok?"✅":"❌"}</button></div>`}).join("")}</div>`).join("")}
  <div class="card">${classement(r.totaux,r.joueurs).map(i=>`<div class="row">${avatar(r.joueurs[i]||{})}<b>${esc(nomDe(i,r.joueurs))}</b>+${r.gains[i]||0} → ${r.totaux[i]||0} pts</div><p class="small">${esc(remarque(r,i))}</p>`).join("")}
  ${hote?`<button id="suite">${r.num<r.total?"Lettre suivante ➡️":"Voir le gagnant 🏆"}</button>`:`<p class="small">L'hôte passe à la suite 👑</p>`}</div>`;
