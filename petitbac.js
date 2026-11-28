@@ -68,7 +68,7 @@ function salonBac(){
  <br><input type="text" id="perso" maxlength="30" placeholder="Propose ta catégorie…" value="${esc(saisie)}"><button class="alt" id="ajout">➕ Ajouter</button></div>
  <div class="card"><p class="small">⏱️ ${duree(c.cats.length,c.bonus)} secondes par manche</p>
  ${hote?`<br><select id="bonus">${[[0,"Chrono rapide"],[30,"Chrono normal (+30 s)"],[75,"Chrono tranquille (+75 s)"]].map(([v,n])=>`<option value="${v}" ${v===c.bonus?"selected":""}>${n}</option>`).join("")}</select>
- <select id="nb">${[1,3,5,7].map(v=>`<option value="${v}" ${v===c.manches?"selected":""}>${v} manche${v>1?"s":""}</option>`).join("")}</select>
+ <select id="nb">${[1,3,5,7,10,15,20].map(v=>`<option value="${v}" ${v===c.manches?"selected":""}>${v} manche${v>1?"s":""}</option>`).join("")}</select>
  <button id="go-bac">🎲 Tirer la lettre</button>`:`<p class="small">Propose des catégories, l'hôte lance la partie 👑</p>`}</div>
  <button class="alt" id="cl">🏆 Classement Petit Bac</button>`;
  app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>demanderCat({cat:b.dataset.cat}));
