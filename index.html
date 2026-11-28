@@ -39,6 +39,76 @@ label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
 <script>
 // ---------- Catalogue : "Artiste|Titre|Année" ----------
 const CAT={
+dessin:{nom:"Génériques de dessins animés",poids:.6,l:`Les Ratz|générique|0
+La Famille Pirate|générique|0
+Pokémon|générique|0
+Olive et Tom|générique|0
+Inspecteur Gadget|générique|0
+Les Mystérieuses Cités d'or|générique|0
+Dragon Ball Z|générique|0
+Totally Spies|générique|0
+Code Lyoko|générique|0
+Titeuf|générique|0
+Oggy et les Cafards|générique|0
+Les Zinzins de l'espace|générique|0
+Bob l'éponge|générique|0
+Scooby-Doo|générique|0
+Les Simpson|générique|0
+Yu-Gi-Oh|générique|0
+Beyblade|générique|0
+Foot 2 rue|générique|0
+Winx Club|générique|0
+Kim Possible|générique|0
+Franklin|générique|0
+Babar|générique|0
+Les Minikeums|générique|0
+Marsupilami|générique|0
+Cédric|générique|0
+Kid Paddle|générique|0
+Lucky Luke|générique|0
+Les Schtroumpfs|générique|0
+Ulysse 31|générique|0
+Capitaine Flam|générique|0
+Goldorak|générique|0
+Albator|générique|0
+Nicky Larson|générique|0
+Sailor Moon|générique|0
+Digimon|générique|0
+Les Razmoket|générique|0
+Phinéas et Ferb|générique|0
+Hannah Montana|générique|0`},
+film:{nom:"Musiques de films",poids:.4,l:`Titanic|My Heart Will Go On|0|Céline Dion
+Dirty Dancing|The Time of My Life|0|Bill Medley
+Grease|You're the One That I Want|0|John Travolta
+Rocky|Gonna Fly Now|0|Bill Conti
+Rocky III|Eye of the Tiger|0|Survivor
+Ghostbusters|Ghostbusters|0|Ray Parker
+Flashdance|What a Feeling|0|Irene Cara
+Footloose|Footloose|0|Kenny Loggins
+Top Gun|Danger Zone|0|Kenny Loggins
+Bodyguard|I Will Always Love You|0|Whitney Houston
+8 Mile|Lose Yourself|0|Eminem
+Men in Black|Men in Black|0|Will Smith
+Fast and Furious 7|See You Again|0|Wiz Khalifa
+La Reine des neiges|Libérée, délivrée|0|Anaïs Delva
+Le Roi lion|L'histoire de la vie|0|Debbie Davis
+Aladdin|Ce rêve bleu|0|Paolo Domingo
+Vaiana|Le bleu lumière|0|Cerise Calixte
+Les Choristes|Vois sur ton chemin|0|Les Choristes
+Star Wars|Main Title|0|John Williams
+Harry Potter|Hedwig's Theme|0|John Williams
+Jurassic Park|Theme from Jurassic Park|0|John Williams
+Indiana Jones|Raiders March|0|John Williams
+Pirates des Caraïbes|He's a Pirate|0|Klaus Badelt
+Mission impossible|Theme|0|Lalo Schifrin
+James Bond : Skyfall|Skyfall|0|Adele
+Shrek|All Star|0|Smash Mouth
+Black Panther|All the Stars|0|Kendrick Lamar
+Spider-Man : New Generation|Sunflower|0|Post Malone
+Taxi|Tu me plais|0|IAM
+La Boum|Reality|0|Richard Sanderson
+Pulp Fiction|Misirlou|0|Dick Dale
+Intouchables|Una mattina|0|Ludovico Einaudi`},
 rapfr:{nom:"Rap français",poids:5,l:`IAM|Je danse le mia|1993
 MC Solaar|Caroline|1991
 Suprême NTM|Ma Benz|1998
@@ -428,10 +498,11 @@ Jack Harlow|First Class|2022`}
 };
 
 // ---------- Catégories proposées ----------
-const TOUS=Object.entries(CAT).flatMap(([g,c])=>c.l.split("\n").map(x=>{const[a,t,an]=x.split("|");return{a,t,an:+an,g}}));
+const TOUS=Object.entries(CAT).flatMap(([g,c])=>c.l.split("\n").map(x=>{const[a,t,an,art]=x.split("|");return{a,t,an:+an,art,g}}));
 const entre=(d,f)=>x=>x.an>=d&&x.an<=f;
 const THEMES={
 tout:["🎲 Tout mélangé",()=>true],
+gen:["🎬 Génériques films & dessins animés",x=>x.g==="dessin"||x.g==="film"],
 a70:["🪩 Années 70",entre(1970,1979)],
 a80:["📼 Années 80",entre(1980,1989)],
 a90:["💿 Années 90",entre(1990,1999)],
@@ -598,6 +669,17 @@ function choisir(res,[artiste,titre]){
  const r2=r||res.find(x=>x.previewUrl&&norm(x.trackName).startsWith(norm(titre))&&norm(x.artistName+x.trackName).includes(norm(artiste)));
  return r2?r2.previewUrl:null;
 }
+// dessins animés : l'extrait doit porter le nom de la série
+async function generique(serie){
+ for(const source of [deezer,itunes]){
+  const ok=(await source(serie+" générique")).filter(x=>x.previewUrl
+   &&norm(x.trackName+"|"+x.collectionName).includes(norm(serie))
+   &&!/karaok|instrumental|8.?bit|piano|berceuse|lullaby|remix|parodie|sonnerie/i.test(x.trackName+" "+x.artistName+" "+x.collectionName));
+  const r=ok.find(x=>/g[ée]n[ée]rique|theme|opening/i.test(x.trackName+" "+x.collectionName))||ok[0];
+  if(r)return r.previewUrl;
+ }
+ return null;
+}
 async function tester(){
  const b=$("#test");b.textContent="Chargement…";
  const url=await extrait(["Stromae","Alors on danse"]);
@@ -612,14 +694,14 @@ async function lancer(){
  const n=+$("#n").value, b=$("#start");b.disabled=true;b.textContent="Préparation des musiques…";
  const poids=x=>$("#th").value==="tout"?CAT[x.g].poids/CAT[x.g].l.split("\n").length:1;
  // tirage : d'abord les titres jamais entendus, puis les plus anciennement joués
- const vus=load("bt_vus",[]), cle=x=>x.a+"|"+x.t, nom=x=>x.a+" - "+x.t;
+ const vus=load("bt_vus",[]), cle=x=>x.a+"|"+x.t, nom=x=>x.g==="dessin"||x.g==="film"?x.a:x.a+" - "+x.t;
  const pile=TOUS.filter(filtre).map(x=>[vus.indexOf(cle(x)),Math.random()**(1/poids(x)),x])
   .sort((p,q)=>q[0]<0&&p[0]<0?p[1]-q[1]:p[0]<0?1:q[0]<0?-1:q[0]-p[0]).map(p=>p[2]);
  partie=[];let essais=0;const artistes=new Set();
- while(partie.length<n&&pile.length&&essais++<n*2+8){
+ while(partie.length<n&&pile.length&&essais++<n*3+8){
   const m=pile.pop();
   if(artistes.has(m.a))continue;
-  const url=await extrait([m.a,m.t]);
+  const url=m.g==="dessin"?await generique(m.a):await extrait([m.art||m.a,m.t]);
   if(!url)continue;
   artistes.add(m.a);
   save("bt_vus",[...load("bt_vus",[]).filter(k=>k!==cle(m)),cle(m)]);
