@@ -558,7 +558,7 @@ function ecranSalon(){
  app.innerHTML=`<div class="card"><h2>Dans le salon</h2>${Object.values(joueurs).map(j=>`<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b>${j.hote?"👑":""}</div>`).join("")}</div>
  ${hote?`<div class="card"><button id="inv">📨 Partager l'invitation</button><br><br>
  <select id="th">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
- <select id="n"><option value="5">5 manches</option><option value="10" selected>10 manches</option><option value="15">15 manches</option></select>
+ <select id="n"><option value="5">5 manches</option><option value="10" selected>10 manches</option><option value="15">15 manches</option><option value="20">20 manches</option><option value="25">25 manches</option><option value="30">30 manches</option></select>
  <button id="start">▶️ Lancer la partie</button></div>`:`<p class="small">En attente du lancement… 👑</p>`}
  <button class="alt" id="cl">🏆 Classement</button>
  <button class="alt" id="test">🔊 Tester le son (pendant l'appel)</button>`;
