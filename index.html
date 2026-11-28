@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Blind Test</title>
+<title>Blind Test et Petit Bac</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#2b1055,#7b2ff7 60%,#f107a3) fixed;color:#fff;min-height:100vh}
@@ -30,10 +30,16 @@ label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
 .choice.good{background:#34d399}
 .choice.bad{background:#fb7185}
 .small{font-size:.85rem;opacity:.85;text-align:center;margin-top:8px}
+.onglets{display:flex;gap:8px}.onglets button{margin:0}.onglets button:disabled{opacity:1}.onglets button.alt:disabled{opacity:.5}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.puces .puce{width:auto;margin:0;padding:9px 12px;font-size:.85rem;background:#ffffff2e;color:#fff}.puces .puce.on{background:#ffd60a;color:#222}
+.lettre{font-size:5rem;font-weight:800;text-align:center;line-height:1.1}
+.champ{display:block;font-weight:700;font-size:.9rem}.champ input[type=text]{margin-top:4px}
+.row button.juge{width:52px;margin:0;padding:10px 0;background:#ffffff33}
 </style>
 </head>
 <body>
-<main><h1>🎧 Blind Test</h1><div id="app"></div></main>
+<main><h1>🎉 Blind Test & Petit Bac</h1><div id="app"></div></main>
 <audio id="snd" playsinline preload="auto"></audio>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -568,13 +574,15 @@ function connecter(){
  canal=sb.channel("bt-"+salon,{config:{presence:{key:id}}});
  canal.on("presence",{event:"sync"},()=>{
    joueurs={};for(const[k,v]of Object.entries(canal.presenceState()))joueurs[k]=v[0];
-   if(!manche&&!fin)ecranSalon();
+   if(!manche&&!fin&&!pb.actif)ecranSalon();
    if(hote&&manche&&!revele)verifierTous();
   })
   .on("presence",{event:"join"},({key})=>{ // quelqu'un arrive ou revient
-   if(key!==id)setTimeout(()=>envoyer("historique",load("bt_hist",[])),800);
+   if(key!==id)setTimeout(()=>{envoyer("historique",load("bt_hist",[]));envoyer("historiquePB",load("pb_hist",[]));pbArrivee()},800);
    if(hote&&key!==id&&manche&&!fin)setTimeout(()=>envoyer("manche",manche),500)})
   .on("broadcast",{event:"historique"},({payload})=>fusionner(payload))
+  .on("broadcast",{event:"historiquePB"},({payload})=>pbFusion(payload))
+  .on("broadcast",{event:"pb"},({payload})=>pbRecu(payload))
   .on("broadcast",{event:"manche"},({payload})=>jouer(payload))
   .on("broadcast",{event:"reponse"},({payload})=>{if(hote)recevoir(payload)})
   .on("broadcast",{event:"resultat"},({payload})=>resultat(payload))
@@ -623,8 +631,12 @@ function ecranClassement(retour){
 }
 
 // ---------- 4. Salon ----------
+async function inviter(){const url=location.origin+location.pathname+"#"+new URLSearchParams({s:salon});
+  try{if(navigator.share)await navigator.share({title:"Blind Test et Petit Bac",text:"Viens jouer avec moi 🎧✏️",url});
+   else{await navigator.clipboard.writeText(url);alert("Lien copié !")}}catch(e){if(e.name!=="AbortError")prompt("Copie ce lien :",url)}}
 function ecranSalon(){
  if(vueClassement)return;
+ if(jeu==="bac"){salonBac();onglets();return}
  const ancien={n:$("#n")?.value,th:$("#th")?.value};
  app.innerHTML=`<div class="card"><h2>Dans le salon</h2>${Object.values(joueurs).map(j=>`<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b>${j.hote?"👑":""}</div>`).join("")}</div>
  ${hote?`<div class="card"><button id="inv">📨 Partager l'invitation</button><br><br>
@@ -633,14 +645,13 @@ function ecranSalon(){
  <button id="start">▶️ Lancer la partie</button></div>`:`<p class="small">En attente du lancement… 👑</p>`}
  <button class="alt" id="cl">🏆 Classement</button>
  <button class="alt" id="test">🔊 Tester le son (pendant l'appel)</button>`;
+ onglets();
  $("#test").onclick=tester;
  $("#cl").onclick=()=>ecranClassement(ecranSalon);
  if(!hote)return;
  if(ancien.n)$("#n").value=ancien.n;
  if(ancien.th)$("#th").value=ancien.th;
- $("#inv").onclick=async()=>{const url=location.origin+location.pathname+"#"+new URLSearchParams({s:salon});
-  try{if(navigator.share)await navigator.share({title:"Blind Test",text:"Viens me battre au blind test 🎧",url});
-   else{await navigator.clipboard.writeText(url);alert("Lien copié !")}}catch(e){if(e.name!=="AbortError")prompt("Copie ce lien :",url)}};
+ $("#inv").onclick=inviter;
  $("#start").onclick=lancer;
 }
 
@@ -744,7 +755,7 @@ function reveler(){
 function jouer(m){
  if(manche&&manche.num===m.num&&!fin)return; // déjà en cours
  vueClassement=false;
- manche=m;fin=null;clearInterval(timer);
+ manche=m;fin=null;jeu="blind";pb.actif=false;clearInterval(timer);
  let debut=null, choisi=null;
  app.innerHTML=`<p class="small">Manche ${m.num}/${m.total} · ${esc(m.cat)}</p><div class="bar"><i id="b"></i></div>
  <h2 id="t">🎶 Chargement…</h2><button class="alt" id="play" hidden>👉 Toucher pour écouter</button>
@@ -796,7 +807,8 @@ function podium(p){
  if(hote)$("#re").onclick=()=>{fin=null;ecranSalon()};
 }
 
-ecranProfil();
 </script>
+<script src="petitbac.js?v=1"></script>
+<script>ecranProfil();</script>
 </body>
 </html>
