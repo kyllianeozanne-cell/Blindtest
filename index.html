@@ -535,10 +535,19 @@ function bilan(){
    c.j++;c.e=j.e;if(seul&&j.s===top)c.v++;if(j.s>=c.r){c.r=j.s;c.rn=g.n}})});
  return Object.values(t).sort((a,b)=>b.v-a.v||b.r-a.r);
 }
+// les 8 premiers caractères de l'identifiant d'une partie donnent sa date
+const quand=g=>parseInt(g.gid.slice(0,8),36);
+function historique(){
+ const l=load("bt_hist",[]).slice().sort((a,b)=>quand(b)-quand(a)).slice(0,30);
+ if(!l.length)return "";
+ return `<div class="card"><h2>📜 Historique des parties</h2>${l.map(g=>{const d=new Date(quand(g));
+  return `<p class="small">${isNaN(d)?"":d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} · ${Number(g.n)||0} manches</p>`
+  +g.p.slice().sort((a,b)=>b.s-a.s).map(j=>`<div class="row"><span>${esc(j.e||"🎵")}</span><b>${esc(j.k)}</b>${Number(j.s)||0} pts</div>`).join("")}).join("")}</div>`;
+}
 function ecranClassement(retour){
  vueClassement=true;
  const l=bilan();
- app.innerHTML=`<div class="card"><h2>🏆 Classement général</h2>${l.length?l.map((c,i)=>`<div class="row">${["🥇","🥈","🥉"][i]||i+1}<span class="av">${esc(c.e||"🎵")}</span><b>${esc(c.k)}<br><small>record ${Number(c.r)||0} pts (${Number(c.rn)||0} manches)</small></b><span>${c.v} victoire${c.v>1?"s":""}<br><small>${c.j} partie${c.j>1?"s":""}</small></span></div>`).join(""):`<p class="small">Jouez une partie à deux pour remplir le classement.</p>`}</div><button id="ret">⬅️ Retour</button>`;
+ app.innerHTML=`<div class="card"><h2>🏆 Classement général</h2>${l.length?l.map((c,i)=>`<div class="row">${["🥇","🥈","🥉"][i]||i+1}<span class="av">${esc(c.e||"🎵")}</span><b>${esc(c.k)}<br><small>record ${Number(c.r)||0} pts (${Number(c.rn)||0} manches)</small></b><span>${c.v} victoire${c.v>1?"s":""}<br><small>${c.j} partie${c.j>1?"s":""}</small></span></div>`).join(""):`<p class="small">Jouez une partie à deux pour remplir le classement.</p>`}</div>${historique()}<button id="ret">⬅️ Retour</button>`;
  $("#ret").onclick=()=>{vueClassement=false;retour()};
 }
 
