@@ -104,7 +104,42 @@ envoyé un vocal très suggestif
 pensé à la personne au bout du fil de façon pas très sage
 voulu réaliser un fantasme sans oser le dire
 fait un jeu de rôle coquin
-regardé quelqu'un se déshabiller en faisant semblant de ne pas regarder`.split("\n")};
+regardé quelqu'un se déshabiller en faisant semblant de ne pas regarder
+fait durer des préliminaires plus d'une heure
+laissé une marque sur le cou de quelqu'un
+envoyé un message très chaud en pleine réunion ou en cours à la fac
+répondu à un sexto en famille en gardant un air innocent
+mis des dessous exprès en espérant qu'on les voie
+dormi nu en pensant à quelqu'un
+proposé un strip-poker
+utilisé des menottes
+utilisé un glaçon pendant un câlin
+fait un câlin très chaud à en réveiller les voisins
+raté le début d'un film à cause d'un câlin
+fait l'amour le matin avant d'aller travailler
+enchaîné toute une nuit sans dormir
+eu envie de quelqu'un au premier regard
+pris l'initiative de façon très entreprenante
+aimé dominer
+aimé qu'on me domine
+gardé une photo très osée de moi
+relu des messages chauds pour le plaisir
+eu un fantasme sur un collègue ou un camarade de fac
+eu un fantasme sur une célébrité
+fait un appel très chaud tard le soir
+acheté un accessoire coquin
+embrassé tout le corps de quelqu'un
+été interrompu au pire moment
+fait semblant d'avoir pris du plaisir
+eu un fou rire en plein moment chaud
+dit le mauvais prénom
+porté un déguisement coquin
+eu envie de recommencer immédiatement
+fait un câlin dans une voiture
+fait un câlin sur un canapé chez quelqu'un d'autre en cachette
+ouvert la porte en petite tenue
+fait une proposition indécente
+eu une pensée très coquine pendant cette partie`.split("\n")};
 
 // question | bonne réponse | trois mauvaises
 const QUIZ={
