@@ -1,6 +1,6 @@
 // ---------- Je n'ai jamais, quiz, emojis, Puissance 4, mot interdit, mot le plus long ----------
-Object.assign(NOMS,{jamais:"🙊 Je n'ai jamais",quiz:"⚡ Quiz",emojis:"😀 Emojis",puissance:"🔴 Puissance 4",interdit:"🤐 Mot interdit",motlong:"🔤 Mot le plus long"});
-Object.assign(REGLES,{jamais:"Répondez chacun en secret, puis racontez !",quiz:"10 questions. 10 points par bonne réponse, +5 au plus rapide.",emojis:"Trouvez le film, la série ou la chanson. Le premier marque le point.",puissance:"Alignez 4 pions avant l'autre.",interdit:"Au téléphone : l'un fait deviner sans dire les mots interdits, l'autre tape sa réponse. 60 secondes.",motlong:"9 lettres, 60 secondes : formez le plus long mot. 1 point par lettre."});
+Object.assign(NOMS,{jamais:"🙊 Je n'ai jamais",quiz:"⚡ Quiz",emojis:"😀 Emojis",puissance:"🔴 Puissance 4",interdit:"🤐 Mot interdit",motlong:"🔤 Mot le plus long",morpion:"❌ Morpion"});
+Object.assign(REGLES,{jamais:"Répondez chacun en secret, puis racontez !",quiz:"10 questions. 10 points par bonne réponse, +5 au plus rapide.",emojis:"Trouvez le film, la série ou la chanson. Le premier marque le point.",puissance:"Alignez 4 pions avant l'autre.",interdit:"Au téléphone : l'un fait deviner sans dire les mots interdits, l'autre tape sa réponse. 60 secondes.",motlong:"9 lettres, 60 secondes : formez le plus long mot. 1 point par lettre.",morpion:"Alignez 3 symboles avant l'autre."});
 const lst=t=>t.trim().split("\n").map(x=>x.split("|"));
 
 const JAMAIS={
@@ -380,13 +380,14 @@ Déménagement|cartons, maison, camion
 `);
 
 // ---------- Mise en place ----------
-const NOUVEAUX=["jamais","quiz","emojis","puissance","interdit","motlong"];
+const NOUVEAUX=["morpion","jamais","quiz","emojis","puissance","interdit","motlong"];
 function tirageLettres(){
  const v="AAAEEEEIIOOUU",c="BCCDDFGHJLLMMNNNPPRRRSSSTTTV",pris=a=>a[Math.random()*a.length|0];
  return mix([...[0,1,2,3].map(()=>pris(v)),...[0,1,2,3,4].map(()=>pris(c))]);
 }
 function preparer(e){
  const ids=e.ids;
+ if(e.type==="morpion")Object.assign(e,{grid:Array(9).fill(0),tour:ids[Math.random()*2|0],aligne:null});
  if(e.type==="jamais")Object.assign(e,{pile:jamaisVus("jamais-"+e.mode,JAMAIS[e.mode],12),num:0,votes:{},ok:e.mode==="hot"?{}:null});
  if(e.type==="quiz")Object.assign(e,{pile:jamaisVus("quiz-"+e.mode,QUIZ[e.mode],10).map(q=>{const choix=mix(q.slice(1,5));return{q:q[0],choix,bon:choix.indexOf(q[1])}}),num:0,votes:{},premier:null});
  if(e.type==="emojis")Object.assign(e,{pile:jamaisVus("emojis",EMOJIS,10),num:0,trouve:null});
@@ -477,6 +478,14 @@ function actionNouveaux(e,de,a){
   if(e.pions.every(Boolean))return terminer();
   e.tour=autre;diffuser();
  }
+ if(e.type==="morpion"){
+  if(de!==e.tour||!Number.isInteger(a.c)||a.c<0||a.c>8||e.grid[a.c])return;
+  const j=e.ids.indexOf(de)+1;e.grid[a.c]=j;
+  const l=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(l=>l.every(i=>e.grid[i]===j));
+  if(l){e.aligne=l;e.scores[de]+=1;return terminer()}
+  if(e.grid.every(Boolean))return terminer();
+  e.tour=autre;diffuser();
+ }
  if(e.type==="interdit"){
   const mot=e.pile[e.num]?.[0];
   if(e.pause){if(a.suite){if(e.tourNum>=4||e.num>=e.pile.length)terminer();else tourInterdit()}return}
@@ -523,6 +532,12 @@ function vueNouveaux(e){
   return `<div class="card"><h2>${e.termine?(e.aligne?"4 alignés ! 🎉":"Grille pleine, égalité !"):aMoi?"👉 À toi de jouer":"Au tour de "+qui(e.tour)}</h2>
   <p class="small">${e.ids.map((i,k)=>`${k?"🟡":"🔴"} ${qui(i)}`).join(" · ")}</p>
   <div class="p4">${e.pions.map((v,i)=>`<button class="${v===1?"r":v===2?"j":""} ${e.aligne?.includes(i)?"win":""}" ${aMoi?`data-a='{"col":${i%7}}'`:"disabled"} aria-label="colonne ${i%7+1}"></button>`).join("")}</div></div>`;
+ }
+ if(e.type==="morpion"){
+  const aMoi=e.tour===id&&!e.termine;
+  return `<div class="card"><h2>${e.termine?(e.aligne?"3 alignés ! 🎉":"Match nul !"):aMoi?"👉 À toi de jouer":"Au tour de "+qui(e.tour)}</h2>
+  <p class="small">${e.ids.map((i,k)=>`${k?"⭕":"❌"} ${qui(i)}`).join(" · ")}</p>
+  <div class="morpion">${e.grid.map((v,i)=>`<button class="${e.aligne?.includes(i)?"win":""}" ${aMoi&&!v?`data-a='{"c":${i}}'`:"disabled"} aria-label="case ${i+1}">${["","❌","⭕"][v]}</button>`).join("")}</div></div>`;
  }
  if(e.type==="interdit"){
   if(e.termine)return "";
