@@ -46,6 +46,10 @@ button.indice{text-align:left;padding:10px;font-size:.85rem;background:#fff;colo
 .clavier button.oui{background:#34d399}.clavier button.non{background:#fb7185}
 #toile{width:100%;aspect-ratio:1;background:#fff;border-radius:14px;touch-action:none;margin-top:8px}
 .palette{display:flex;gap:8px;margin-top:6px}.palette button{height:42px;padding:0;margin:0;border:2px solid #fff}
+.mer{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.mer button{aspect-ratio:1;padding:0;margin:0;border-radius:6px;background:#60a5fa;color:#fff;font-size:1rem}.mer button:disabled{opacity:1}
+.mer button.bateau{background:#475569}.mer button.eau{background:#dbeafe;color:#1e3a8a}.mer button.touche{background:#f97316}.mer button.coule{background:#7f1d1d}
+.petite{max-width:220px;margin:0 auto}.petite button{font-size:.7rem}
 .idee{color:#ffd60a;font-weight:700}
 .row button.juge{width:52px;margin:0;padding:10px 0;background:#ffffff33}
 </style>
@@ -856,7 +860,7 @@ function podium(p){
 </script>
 <script src="exemples.js?v=1"></script>
 <script src="petitbac.js?v=4"></script>
-<script src="jeux.js?v=1"></script>
+<script src="jeux.js?v=2"></script>
 <script>ecranProfil();</script>
 </body>
 </html>

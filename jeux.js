@@ -12,10 +12,24 @@ hard:"liberté,embouteillage,somnambule,jalousie,déménagement,canicule,coup de
 
 const PREFERES={
 soft:`Mer|Montagne;Soirée film sous un plaid|Soirée dehors entre amis;Ne plus jamais manger de pizza|Ne plus jamais manger de chocolat;Pouvoir voler|Être invisible;Vivre sans musique|Vivre sans séries;Voyager dans le passé|Voyager dans le futur;Petit-déjeuner au lit|Dîner aux chandelles;Appel qui dure des heures|Messages toute la journée;Être très riche mais très occupé|Avoir peu d'argent mais beaucoup de temps;Un chien|Un chat;Pique-nique au parc|Grand restaurant;Voir l'autre chanter en karaoké|Chanter toi-même;Surprise organisée|Tout décider ensemble;Toujours dire la vérité|Toujours savoir quand on te ment;Week-end à Rome|Week-end à New York;Lire dans les pensées|Voir l'avenir;Été toute l'année|Hiver toute l'année;Faire la cuisine ensemble|Se faire livrer;Premier rendez-vous au bowling|Premier rendez-vous en balade;Recevoir des fleurs|Recevoir une lettre`.split(";"),
-hot:`Un baiser dans le cou|Un long baiser sur les lèvres;Être celui qui séduit|Être celui qu'on séduit;Un massage aux huiles|Un bain à deux;Lumières tamisées|Noir complet;Un message coquin en journée|Un mot doux chuchoté à l'oreille;Prendre les devants|Te laisser guider;Une nuit à l'hôtel|Une soirée cocooning à la maison;Lingerie ou boxer élégant|Une simple chemise trop grande;Un câlin du matin|Un câlin tard le soir;Un jeu de regards|Des mains qui se frôlent;Faire monter le désir lentement|Céder tout de suite;Les yeux bandés|Regarder l'autre dans les yeux;Danser collés|S'embrasser sous la pluie;Raconter un fantasme|Écouter celui de l'autre;Une voix grave au téléphone|Une photo suggestive;Un strip-poker|Un action ou vérité coquin;La douceur|La passion;Un baiser volé dans un ascenseur|Au cinéma au dernier rang;Être réveillé par des baisers|S'endormir enlacés;Un parfum envoûtant|Un sourire en coin`.split(";")};
+hot:`Faire l'amour le matin|Faire l'amour la nuit;Des préliminaires qui durent très longtemps|Une envie pressante, tout de suite;Dominer|Te laisser dominer;Sous la douche|Sur le canapé;Complètement nus|Garder un peu de lingerie;Les yeux bandés|Les poignets attachés avec un foulard;Recevoir un sexto|Recevoir une photo très osée;Lumière allumée pour tout voir|Noir complet pour tout deviner;Un massage entièrement nu|Un strip-tease rien que pour toi;Chuchoter tes envies|Les montrer sans dire un mot;Un endroit insolite avec le risque d'être surpris|Un grand lit et toute la nuit;Tendre et lent|Passionné et sauvage;Réaliser ton fantasme|Réaliser celui de l'autre;Un appel très chaud tard le soir|Des messages coquins toute la journée;Être embrassé partout|Embrasser l'autre partout;Un jeu de rôle|Des accessoires coquins;La banquette arrière d'une voiture|Un bain de minuit sans maillot;Déshabiller l'autre lentement|Être déshabillé avec impatience;Une nuit entière sans dormir|Un réveil très câlin;Dire exactement ce que tu veux|Laisser la surprise totale`.split(";")};
 
-const NOMS={mots:"🧩 Mots croisés",pendu:"🪢 Pendu",dessin:"🎨 Dessin",prefere:"🤔 Tu préfères"};
-const REGLES={mots:"La même grille pour vous deux. Le premier qui trouve un mot marque ses lettres.",pendu:"Chacun son tour. Une bonne lettre = tu rejoues. Qui complète le mot gagne un bonus.",dessin:"L'un dessine, l'autre devine, puis on échange. 80 secondes par dessin.",prefere:"Répondez chacun en secret, puis découvrez si vous êtes d'accord."};
+const NOMS={mots:"🧩 Mots croisés",pendu:"🪢 Pendu",dessin:"🎨 Dessin",prefere:"🤔 Tu préfères",connais:"💞 Tu me connais ?",bataille:"🚢 Touché-coulé"};
+const REGLES={mots:"La même grille pour vous deux. Le premier qui trouve un mot marque ses lettres.",pendu:"Chacun son tour. Une bonne lettre = tu rejoues. Qui complète le mot gagne un bonus.",dessin:"L'un dessine, l'autre devine, puis on échange. 80 secondes par dessin.",prefere:"Répondez chacun en secret, puis découvrez si vous êtes d'accord.",connais:"L'un répond sur lui-même en secret, l'autre devine. Puis on échange.",bataille:"Placez vos bateaux puis tirez chacun votre tour. Touché = tu rejoues."};
+const CONNAIS=`Ma soirée idéale ?|Film à la maison|Restaurant|Fête entre amis|Balade;Mon plat préféré ?|Pizza|Sushi|Burger|Plat maison;Mes vacances de rêve ?|Plage|Montagne|Grande ville|Road trip;Quand je suis énervé(e)…|Je me tais|Je dis tout|Je m'isole|J'en rigole;Ce qui me fait craquer ?|Le sourire|Le regard|La voix|L'humour;Mon moment préféré ?|Le matin|L'après-midi|Le soir|La nuit;Ma saison ?|Printemps|Été|Automne|Hiver;Mon langage d'amour ?|Les mots|Les câlins|Les cadeaux|Le temps passé ensemble;Avec 10 000 € je…|Voyage|Économise|Me fais plaisir|Gâte mes proches;Mon plus gros défaut ?|Têtu(e)|Jaloux(se)|En retard|Susceptible;Au réveil je suis…|De bonne humeur|Grognon|Invisible avant le café|Déjà sur mon téléphone;Un super-pouvoir ?|Voler|Être invisible|Lire les pensées|Arrêter le temps;Ma musique du moment ?|Rap|Variété|R&B|Pop internationale;Au premier rendez-vous je…|Suis timide|Parle beaucoup|Fais des blagues|Observe;Mon animal préféré ?|Chien|Chat|Cheval|Un animal sauvage;Ce que je déteste le plus ?|Le mensonge|L'impolitesse|L'attente|Le bruit;Le week-end je préfère…|Dormir|Sortir|Faire du sport|Voir la famille;Pour me faire plaisir…|Une surprise|Un bon repas|Un message gentil|Un massage`.split(";").map(x=>x.split("|"));
+
+// bateaux placés au hasard sur une grille 8 × 8, sans se toucher
+function flotte(){
+ for(;;){const bateaux=[],pris=new Set();
+  for(const t of [4,3,3,2])for(let essai=0;essai<100;essai++){
+   const h=Math.random()<.5,x=Math.random()*(h?9-t:8)|0,y=Math.random()*(h?8:9-t)|0;
+   const cases=[...Array(t)].map((_,i)=>(y+(h?0:i))*8+x+(h?i:0));
+   const libre=cases.every(c=>{for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const X=c%8+dx,Y=(c/8|0)+dy;if(X>=0&&X<8&&Y>=0&&Y<8&&pris.has(Y*8+X))return false}return true});
+   if(libre){bateaux.push(cases);cases.forEach(c=>pris.add(c));break}
+  }
+  if(bateaux.length===4)return bateaux;
+ }
+}
 const jxEnvoi=(type,data)=>canal.send({type:"broadcast",event:"jx",payload:{type,data,de:id}});
 const agir=a=>hote?jxAction(id,a):jxEnvoi("action",a);
 const qui=i=>esc(jx.etat.joueurs[i]?.pseudo||"?");
@@ -58,6 +72,8 @@ function jxLancer(type,mode){
  if(type==="pendu"){const cat=mix(Object.keys(PENDU))[0];Object.assign(e,{cat,mot:mix(PENDU[cat].split(","))[0],lettres:[],erreurs:0,tour:ids[Math.random()*ids.length|0]})}
  if(type==="dessin")Object.assign(e,{pile:mix(DESSINS[mode]).slice(0,6),num:0});
  if(type==="prefere")Object.assign(e,{pile:mix(PREFERES[mode]).slice(0,10),num:0,votes:{},accords:0,ok:mode==="hot"?{}:null});
+ if(type==="connais")Object.assign(e,{pile:mix(CONNAIS).slice(0,10),num:0,reponse:null,devine:null});
+ if(type==="bataille")Object.assign(e,{flottes:Object.fromEntries(ids.map(i=>[i,flotte()])),prets:{},tirs:Object.fromEntries(ids.map(i=>[i,[]])),tour:ids[Math.random()*ids.length|0],info:""});
  jx.etat=e;jx.actif=true;jxEnvoi("traits",[]);
  if(type==="dessin")nouveauDessin();else diffuser();
 }
@@ -85,6 +101,26 @@ function jxAction(de,a){
    else{e.essais=[...(e.essais||[]),String(a.essai).slice(0,30)].slice(-5);diffuser()}
   }
   if(a.suite&&e.reponse){if(e.num>=e.pile.length)terminer();else nouveauDessin()}
+ }
+ if(e.type==="connais"&&!e.termine){
+  const sujet=e.ids[e.num%e.ids.length], revele=e.reponse!==null&&e.devine!==null;
+  if([0,1,2,3].includes(a.v)&&!revele){
+   if(de===sujet&&e.reponse===null)e.reponse=a.v;else if(de!==sujet&&e.devine===null)e.devine=a.v;else return;
+   if(e.reponse!==null&&e.devine===e.reponse)e.scores[e.ids.find(i=>i!==sujet)]+=10;
+   diffuser();
+  }
+  if(a.suite&&revele){e.num++;e.reponse=e.devine=null;if(e.num>=e.pile.length)terminer();else diffuser()}
+ }
+ if(e.type==="bataille"&&!e.termine){
+  if(!e.prets[de]){if(a.melange){e.flottes[de]=flotte();diffuser()}if(a.pret){e.prets[de]=true;diffuser()}return}
+  const autre=e.ids.find(i=>i!==de);
+  if(!e.ids.every(i=>e.prets[i])||de!==e.tour||!Number.isInteger(a.tir)||a.tir<0||a.tir>63||e.tirs[de].includes(a.tir))return;
+  e.tirs[de].push(a.tir);
+  const b=e.flottes[autre].find(b=>b.includes(a.tir));
+  if(!b){e.info="💦 À l'eau !";e.tour=autre;return diffuser()}
+  const coule=b.every(c=>e.tirs[de].includes(c));e.scores[de]+=10;e.info=coule?"💥 Touché-coulé !":"🎯 Touché !";
+  if(e.flottes[autre].every(b=>b.every(c=>e.tirs[de].includes(c)))){e.scores[de]+=100;return terminer()}
+  diffuser();
  }
  if(e.type==="prefere"&&!e.termine){
   if(a.accepte&&e.ok){e.ok[de]=true;if(e.ids.every(i=>e.ok[i]))e.ok=null;diffuser();return}
@@ -143,7 +179,7 @@ function jxAfficher(e){
  const bas=hote?`${e.termine?`<button id="re">🔁 Rejouer</button>`:""}<button class="alt" id="quit">⬅️ Retour au salon</button>`:"";
  let corps="";
  if(e.type==="prefere")corps=vuePrefere(e);
- else{corps={mots:vueMots,pendu:vuePendu,dessin:vueDessin}[e.type](e);
+ else{corps={mots:vueMots,pendu:vuePendu,dessin:vueDessin,connais:vueConnais,bataille:vueBataille}[e.type](e);
   if(e.termine){const top=Math.max(...e.ids.map(i=>e.scores[i])),g=e.ids.filter(i=>e.scores[i]===top);corps=`<h2>🏆 ${g.length>1?"Égalité !":qui(g[0])+" gagne !"}</h2>`+corps}
   corps+=tableau}
  app.innerHTML=tete+corps+bas;
@@ -194,6 +230,25 @@ function vuePrefere(e){
  return `<div class="card"><p class="small">Question ${e.num+1}/${e.pile.length}</p><h2>Tu préfères…</h2>
  ${opts.map((o,v)=>`<button class="choice ${mien===v?"sel":""}" data-a='{"v":${v}}' ${mien!==undefined?"disabled":""}>${esc(o)}${revele?`<br><small>👉 ${e.ids.filter(i=>e.votes[i]===v).map(qui).join(" et ")||"personne"}</small>`:""}</button>`).join('<p class="small">ou</p>')}
  ${revele?`<h2>${e.votes[e.ids[0]]===e.votes[e.ids[1]]?"💞 D'accord !":"😏 Pas d'accord… expliquez-vous"}</h2><button data-a='{"suite":1}'>Question suivante ➡️</button>`:`<p class="small">${mien===undefined?"Choisis en secret":"En attente de l'autre…"}</p><button class="alt" data-a='{"passer":1}'>Passer cette question</button>`}</div>`;
+}
+
+function vueConnais(e){
+ if(e.termine)return "";
+ const sujet=e.ids[e.num%e.ids.length], moi=sujet===id, [question,...options]=e.pile[e.num], revele=e.reponse!==null&&e.devine!==null, mien=moi?e.reponse:e.devine;
+ return `<div class="card"><p class="small">Question ${e.num+1}/${e.pile.length}</p><h2>${moi?"Réponds sur toi en secret 🤫":"Devine la réponse de "+qui(sujet)}</h2><h2>« ${esc(question)} »</h2>
+ ${options.map((o,v)=>`<button class="choice ${mien===v?"sel":""} ${revele&&v===e.reponse?"good":revele&&v===e.devine?"bad":""}" data-a='{"v":${v}}' ${mien!==null?"disabled":""}>${esc(o)}</button>`).join("")}
+ ${revele?`<h2>${e.devine===e.reponse?"💞 Bien deviné ! +10":"🙈 Raté… à expliquer !"}</h2><button data-a='{"suite":1}'>Question suivante ➡️</button>`:mien!==null?`<p class="small">En attente de l'autre…</p>`:""}</div>`;
+}
+function vueBataille(e){
+ const autre=e.ids.find(i=>i!==id), tous=e.ids.every(i=>e.prets[i]);
+ const mer=(proprio,tireur,voir,jouable)=>`<div class="mer">${[...Array(64).keys()].map(c=>{
+  const b=e.flottes[proprio].find(b=>b.includes(c)), tire=e.tirs[tireur].includes(c), coule=b&&b.every(x=>e.tirs[tireur].includes(x));
+  const cl=tire?(b?(coule?"coule":"touche"):"eau"):b&&voir?"bateau":"";
+  return `<button class="${cl}" ${jouable&&!tire?`data-a='{"tir":${c}}'`:"disabled"}>${tire?(b?(coule?"☠️":"🔥"):"•"):""}</button>`}).join("")}</div>`;
+ if(!tous)return `<div class="card"><h2>Tes bateaux</h2>${mer(id,autre,true,false)}${e.prets[id]?`<p class="small">En attente de ${qui(autre)}…</p>`:`<button class="alt" data-a='{"melange":1}'>🔀 Changer les positions</button><button data-a='{"pret":1}'>✅ Je suis prêt(e)</button>`}</div>`;
+ const aMoi=e.tour===id&&!e.termine;
+ return `<div class="card"><h2>${esc(e.info)} ${e.termine?"":aMoi?"👉 À toi de tirer":"Au tour de "+qui(e.tour)}</h2><p class="small">Flotte de ${qui(autre)}</p>${mer(autre,id,e.termine,aMoi)}</div>
+ <div class="card"><p class="small">Ta flotte</p><div class="petite">${mer(id,autre,true,false)}</div></div>`;
 }
 
 // ---------- Toile ----------
