@@ -35,7 +35,7 @@ label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
 .puces .puce{width:auto;margin:0;padding:9px 12px;font-size:.85rem;background:#ffffff2e;color:#fff}.puces .puce.on{background:#ffd60a;color:#222}
 .lettre{font-size:5rem;font-weight:800;text-align:center;line-height:1.1}
 .champ{display:block;font-weight:700;font-size:.9rem}.champ input[type=text]{margin-top:4px}
-.onglets{display:grid!important;grid-template-columns:1fr 1fr}.onglets button{padding:12px 4px;font-size:.9rem}
+.onglets{display:grid!important;grid-template-columns:1fr 1fr 1fr}.onglets button{padding:10px 3px;font-size:.78rem}
 .croises{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;margin:10px 0}
 .croises .c{aspect-ratio:1;background:#fff;color:#222;border-radius:4px;font-weight:800;display:flex;align-items:center;justify-content:center;position:relative}
 .croises sup{position:absolute;top:1px;left:2px;font-size:.55rem}
@@ -50,6 +50,11 @@ button.indice{text-align:left;padding:10px;font-size:.85rem;background:#fff;colo
 .mer button{aspect-ratio:1;padding:0;margin:0;border-radius:6px;background:#60a5fa;color:#fff;font-size:1rem}.mer button:disabled{opacity:1}
 .mer button.bateau{background:#475569}.mer button.eau{background:#dbeafe;color:#1e3a8a}.mer button.touche{background:#f97316}.mer button.coule{background:#7f1d1d}
 .petite{max-width:220px;margin:0 auto}.petite button{font-size:.7rem}
+.emojis{font-size:3.2rem;text-align:center;margin:12px 0}
+.p4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#1d4ed8;padding:6px;border-radius:12px;margin-top:8px}
+.p4 button{aspect-ratio:1;margin:0;padding:0;border-radius:50%;background:#fff}.p4 button:disabled{opacity:1}
+.p4 button.r{background:#ef4444}.p4 button.j{background:#facc15}.p4 button.win{outline:4px solid #22c55e}
+.tirage{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:10px 0}.tirage span{background:#fff;color:#222;border-radius:6px;text-align:center;font-weight:800;padding:8px 0}
 .idee{color:#ffd60a;font-weight:700}
 .row button.juge{width:52px;margin:0;padding:10px 0;background:#ffffff33}
 </style>
@@ -1034,7 +1039,8 @@ function podium(p){
 </script>
 <script src="exemples.js?v=1"></script>
 <script src="petitbac.js?v=4"></script>
-<script src="jeux.js?v=3"></script>
+<script src="jeux.js?v=4"></script>
+<script src="jeux2.js?v=1"></script>
 <script>ecranProfil();</script>
 </body>
 </html>

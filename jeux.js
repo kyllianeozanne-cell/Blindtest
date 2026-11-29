@@ -83,12 +83,14 @@ function jxLancer(type,mode){
  if(type==="connais")Object.assign(e,{pile:jamaisVus("connais",CONNAIS,10),num:0,reponse:null,devine:null});
  if(type==="bataille")Object.assign(e,{flottes:Object.fromEntries(ids.map(i=>[i,flotte()])),prets:{},tirs:Object.fromEntries(ids.map(i=>[i,[]])),tour:ids[Math.random()*ids.length|0],info:""});
  jx.etat=e;jx.actif=true;jxEnvoi("traits",[]);
- if(type==="dessin")nouveauDessin();else diffuser();
+ if(NOUVEAUX.includes(type)){preparer(e);demarrerType(e)}
+ else if(type==="dessin")nouveauDessin();else diffuser();
 }
 
 // ---------- Règles (côté hôte) ----------
 function jxAction(de,a){
  const e=jx.etat;if(!e||!jx.actif||!e.ids.includes(de)||!a)return;
+ if(NOUVEAUX.includes(e.type)){if(!e.termine)actionNouveaux(e,de,a);return}
  if(e.type==="mots"&&!e.termine){
   const m=e.mots[a.k];if(!m||m.par||simple(a.mot)!==m.m)return;
   m.par=de;e.scores[de]+=m.m.length;if(e.mots.every(x=>x.par))terminer();else diffuser();
@@ -140,7 +142,7 @@ function jxAction(de,a){
 }
 function terminer(){
  const e=jx.etat;e.termine=true;e.limite=null;clearTimeout(jx.minuteur);
- if(e.type!=="prefere"){const g={gid:e.gid,jeu:e.type,p:e.ids.map(i=>({k:e.joueurs[i].pseudo,s:e.scores[i]}))};jxFusion([g]);e.resume=g}
+ if(e.type!=="prefere"&&e.type!=="jamais"){const g={gid:e.gid,jeu:e.type,p:e.ids.map(i=>({k:e.joueurs[i].pseudo,s:e.scores[i]}))};jxFusion([g]);e.resume=g}
  diffuser();
 }
 function nouveauDessin(){
@@ -187,7 +189,8 @@ function jxAfficher(e){
  const bas=hote?`${e.termine?`<button id="re">🔁 Rejouer</button>`:""}<button class="alt" id="quit">⬅️ Retour au salon</button>`:"";
  let corps="";
  if(e.type==="prefere")corps=vuePrefere(e);
- else{corps={mots:vueMots,pendu:vuePendu,dessin:vueDessin,connais:vueConnais,bataille:vueBataille}[e.type](e);
+ else if(e.type==="jamais")corps=vueNouveaux(e);
+ else{corps=({mots:vueMots,pendu:vuePendu,dessin:vueDessin,connais:vueConnais,bataille:vueBataille}[e.type]||vueNouveaux)(e);
   if(e.termine){const top=Math.max(...e.ids.map(i=>e.scores[i])),g=e.ids.filter(i=>e.scores[i]===top);corps=`<h2>🏆 ${g.length>1?"Égalité !":qui(g[0])+" gagne !"}</h2>`+corps}
   corps+=tableau}
  app.innerHTML=tete+corps+bas;
@@ -195,7 +198,8 @@ function jxAfficher(e){
  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>agir(JSON.parse(b.dataset.a)));
  if($("#saisie")){$("#saisie").value=saisie;if(focus)$("#saisie").focus()}
  if(e.type==="mots"){app.querySelectorAll("[data-mot]").forEach(b=>b.onclick=()=>{jx.sel=+b.dataset.mot;jxAfficher(jx.etat);$("#saisie")?.focus()})}
- if($("#envoi")){const envoyerSaisie=()=>{const v=$("#saisie").value.trim();if(!v)return;
+ if(NOUVEAUX.includes(e.type))brancherNouveaux(e);
+ else if($("#envoi")){const envoyerSaisie=()=>{const v=$("#saisie").value.trim();if(!v)return;
    if(e.type==="mots"){const ok=simple(v)===e.mots[jx.sel].m;$("#saisie").value="";if(!ok){$("#retour").textContent="❌ Ce n'est pas ça";return}agir({k:jx.sel,mot:v})}
    else{$("#saisie").value="";agir({essai:v})}};
   $("#envoi").onclick=envoyerSaisie;$("#saisie").onkeydown=ev=>{if(ev.key==="Enter")envoyerSaisie()}}
@@ -290,7 +294,7 @@ function jxFusion(liste){
 }
 function jxClassement(){
  vueClassement=true;const h=load("jx_hist",[]);
- app.innerHTML=Object.entries(NOMS).filter(([k])=>k!=="prefere").map(([k,nom])=>{const t={};
+ app.innerHTML=Object.entries(NOMS).filter(([k])=>k!=="prefere"&&k!=="jamais").map(([k,nom])=>{const t={};
   h.filter(g=>g.jeu===k).forEach(g=>{const top=Math.max(...g.p.map(j=>j.s)),seul=g.p.filter(j=>j.s===top).length===1;
    g.p.forEach(j=>{const c=t[simple(j.k)||j.k]??={k:j.k,v:0,j:0,r:0};c.j++;c.r=Math.max(c.r,Number(j.s)||0);if(seul&&j.s===top)c.v++})});
   return `<div class="card"><h2>${nom}</h2>${Object.values(t).sort((a,b)=>b.v-a.v).map(c=>`<div class="row"><b>${esc(c.k)}<br><small>record ${c.r} pts</small></b>${c.v} victoire${c.v>1?"s":""} / ${c.j}</div>`).join("")||`<p class="small">Pas encore de partie.</p>`}</div>`}).join("")+`<button id="ret">⬅️ Retour</button>`;
