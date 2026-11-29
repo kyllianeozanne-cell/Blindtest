@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Blind Test et Petit Bac</title>
+<title>Soirée Jeux</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#2b1055,#7b2ff7 60%,#f107a3) fixed;color:#fff;min-height:100vh}
@@ -35,17 +35,57 @@ label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
 .puces .puce{width:auto;margin:0;padding:9px 12px;font-size:.85rem;background:#ffffff2e;color:#fff}.puces .puce.on{background:#ffd60a;color:#222}
 .lettre{font-size:5rem;font-weight:800;text-align:center;line-height:1.1}
 .champ{display:block;font-weight:700;font-size:.9rem}.champ input[type=text]{margin-top:4px}
+.onglets{display:grid!important;grid-template-columns:1fr 1fr}.onglets button{padding:12px 4px;font-size:.9rem}
+.croises{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;margin:10px 0}
+.croises .c{aspect-ratio:1;background:#fff;color:#222;border-radius:4px;font-weight:800;display:flex;align-items:center;justify-content:center;position:relative}
+.croises sup{position:absolute;top:1px;left:2px;font-size:.55rem}
+.croises .c.sel{background:#ffd60a}.croises .c.j1{background:#93c5fd}.croises .c.j2{background:#f9a8d4}
+button.indice{text-align:left;padding:10px;font-size:.85rem;background:#fff;color:#222}
+.potence{display:block;width:150px;margin:0 auto}.motcache{font-size:1.5rem;font-weight:800;text-align:center;margin:12px 0;word-break:break-word}
+.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.clavier button{padding:11px 0;margin:0;background:#fff;color:#222}
+.clavier button.oui{background:#34d399}.clavier button.non{background:#fb7185}
+#toile{width:100%;aspect-ratio:1;background:#fff;border-radius:14px;touch-action:none;margin-top:8px}
+.palette{display:flex;gap:8px;margin-top:6px}.palette button{height:42px;padding:0;margin:0;border:2px solid #fff}
 .idee{color:#ffd60a;font-weight:700}
 .row button.juge{width:52px;margin:0;padding:10px 0;background:#ffffff33}
 </style>
 </head>
 <body>
-<main><h1>🎉 Blind Test & Petit Bac</h1><div id="app"></div></main>
+<main><h1>🎉 Soirée Jeux</h1><div id="app"></div></main>
 <audio id="snd" playsinline preload="auto"></audio>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ---------- Catalogue : "Artiste|Titre|Année" ----------
 const CAT={
+serie:{nom:"Séries TV françaises",poids:.4,l:`Plus belle la vie|générique|0
+Un gars, une fille|générique|0
+Kaamelott|générique|0
+Sous le soleil|générique|0
+Hélène et les garçons|générique|0
+Premiers baisers|générique|0
+Les Filles d'à côté|générique|0
+Navarro|générique|0
+Julie Lescaut|générique|0
+Joséphine ange gardien|générique|0
+Caméra Café|générique|0
+Scènes de ménages|générique|0
+Fais pas ci, fais pas ça|générique|0
+Lupin|générique|0
+Demain nous appartient|générique|0
+Ici tout commence|générique|0
+Skam France|générique|0
+Soda|générique|0
+En famille|générique|0
+L'Instit|générique|0
+Une famille formidable|générique|0
+Section de recherches|générique|0
+HPI|générique|0
+Dix pour cent|générique|0
+Le Bureau des légendes|générique|0
+Engrenages|générique|0
+Validé|générique|0
+Les Bracelets rouges|générique|0
+Nos chers voisins|générique|0`},
 dessin:{nom:"Génériques de dessins animés",poids:.6,l:`Les Ratz|générique|0
 La Famille Pirate|générique|0
 Pokémon|générique|0
@@ -505,11 +545,13 @@ Jack Harlow|First Class|2022`}
 };
 
 // ---------- Catégories proposées ----------
+const estGenerique=g=>g==="dessin"||g==="film"||g==="serie";
 const TOUS=Object.entries(CAT).flatMap(([g,c])=>c.l.split("\n").map(x=>{const[a,t,an,art]=x.split("|");return{a,t,an:+an,art,g}}));
 const entre=(d,f)=>x=>x.an>=d&&x.an<=f;
 const THEMES={
 tout:["🎲 Tout mélangé",()=>true],
-gen:["🎬 Génériques films & dessins animés",x=>x.g==="dessin"||x.g==="film"],
+gen:["🎬 Génériques films, séries & dessins animés",x=>estGenerique(x.g)],
+serie:["📺 Séries TV françaises",x=>x.g==="serie"],
 a70:["🪩 Années 70",entre(1970,1979)],
 a80:["📼 Années 80",entre(1980,1989)],
 a90:["💿 Années 90",entre(1990,1999)],
@@ -575,13 +617,15 @@ function connecter(){
  canal=sb.channel("bt-"+salon,{config:{presence:{key:id}}});
  canal.on("presence",{event:"sync"},()=>{
    joueurs={};for(const[k,v]of Object.entries(canal.presenceState()))joueurs[k]=v[0];
-   if(!manche&&!fin&&!pb.actif)ecranSalon();
+   if(!manche&&!fin&&!pb.actif&&!jx.actif)ecranSalon();
    if(hote&&manche&&!revele)verifierTous();
   })
   .on("presence",{event:"join"},({key})=>{ // quelqu'un arrive ou revient
-   if(key!==id)setTimeout(()=>{envoyer("historique",load("bt_hist",[]));envoyer("historiquePB",load("pb_hist",[]));pbArrivee()},800);
+   if(key!==id)setTimeout(()=>{envoyer("historique",load("bt_hist",[]));envoyer("historiquePB",load("pb_hist",[]));envoyer("historiqueJX",load("jx_hist",[]));pbArrivee();jxArrivee()},800);
    if(hote&&key!==id&&manche&&!fin)setTimeout(()=>envoyer("manche",manche),500)})
   .on("broadcast",{event:"historique"},({payload})=>fusionner(payload))
+  .on("broadcast",{event:"historiqueJX"},({payload})=>jxFusion(payload))
+  .on("broadcast",{event:"jx"},({payload})=>jxRecu(payload))
   .on("broadcast",{event:"historiquePB"},({payload})=>pbFusion(payload))
   .on("broadcast",{event:"pb"},({payload})=>pbRecu(payload))
   .on("broadcast",{event:"manche"},({payload})=>jouer(payload))
@@ -638,6 +682,7 @@ async function inviter(){const url=location.origin+location.pathname+"#"+new URL
 function ecranSalon(){
  if(vueClassement)return;
  if(jeu==="bac"){salonBac();onglets();return}
+ if(jeu!=="blind"){salonJeu();onglets();return}
  const ancien={n:$("#n")?.value,th:$("#th")?.value};
  app.innerHTML=`<div class="card"><h2>Dans le salon</h2>${Object.values(joueurs).map(j=>`<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b>${j.hote?"👑":""}</div>`).join("")}</div>
  ${hote?`<div class="card"><button id="inv">📨 Partager l'invitation</button><br><br>
@@ -706,14 +751,14 @@ async function lancer(){
  const n=+$("#n").value, b=$("#start");b.disabled=true;b.textContent="Préparation des musiques…";
  const poids=x=>$("#th").value==="tout"?CAT[x.g].poids/CAT[x.g].l.split("\n").length:1;
  // tirage : d'abord les titres jamais entendus, puis les plus anciennement joués
- const vus=load("bt_vus",[]), cle=x=>x.a+"|"+x.t, nom=x=>x.g==="dessin"||x.g==="film"?x.a:x.a+" - "+x.t;
+ const vus=load("bt_vus",[]), cle=x=>x.a+"|"+x.t, nom=x=>estGenerique(x.g)?x.a:x.a+" - "+x.t;
  const pile=TOUS.filter(filtre).map(x=>[vus.indexOf(cle(x)),Math.random()**(1/poids(x)),x])
   .sort((p,q)=>q[0]<0&&p[0]<0?p[1]-q[1]:p[0]<0?1:q[0]<0?-1:q[0]-p[0]).map(p=>p[2]);
  partie=[];let essais=0;const artistes=new Set();
  while(partie.length<n&&pile.length&&essais++<n*3+8){
   const m=pile.pop();
   if(artistes.has(m.a))continue;
-  const url=m.g==="dessin"?await generique(m.a):await extrait([m.art||m.a,m.t]);
+  const url=m.g==="dessin"||m.g==="serie"?await generique(m.a):await extrait([m.art||m.a,m.t]);
   if(!url)continue;
   artistes.add(m.a);
   save("bt_vus",[...load("bt_vus",[]).filter(k=>k!==cle(m)),cle(m)]);
@@ -756,7 +801,7 @@ function reveler(){
 function jouer(m){
  if(manche&&manche.num===m.num&&!fin)return; // déjà en cours
  vueClassement=false;
- manche=m;fin=null;jeu="blind";pb.actif=false;clearInterval(timer);
+ manche=m;fin=null;jeu="blind";pb.actif=false;jx.actif=false;clearInterval(timer);
  let debut=null, choisi=null;
  app.innerHTML=`<p class="small">Manche ${m.num}/${m.total} · ${esc(m.cat)}</p><div class="bar"><i id="b"></i></div>
  <h2 id="t">🎶 Chargement…</h2><button class="alt" id="play" hidden>👉 Toucher pour écouter</button>
@@ -810,7 +855,8 @@ function podium(p){
 
 </script>
 <script src="exemples.js?v=1"></script>
-<script src="petitbac.js?v=3"></script>
+<script src="petitbac.js?v=4"></script>
+<script src="jeux.js?v=1"></script>
 <script>ecranProfil();</script>
 </body>
 </html>

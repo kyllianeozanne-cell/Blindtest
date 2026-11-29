@@ -23,7 +23,7 @@ function pbRecu({type,data,de}){
   if(type==="juge")juger(de,data);
   return;
  }
- if(type==="jeu"){jeu=data.jeu;pb.conf=data.conf;if(jeu==="bac"&&!manche)fin=null;if(pb.actif&&jeu==="blind")pb.actif=false;if(!pb.actif&&!manche&&!fin)ecranSalon()}
+ if(type==="jeu"){jeu=data.jeu;pb.conf=data.conf;if(jeu!=="blind"&&!manche)fin=null;if(jeu!=="bac")pb.actif=false;if(!pb.actif&&!jx.actif&&!manche&&!fin)ecranSalon()}
  if(type==="manche")pbJouer(data);
  if(type==="attente")pbAttente();
  if(type==="res")pbResultats(data);
@@ -53,7 +53,7 @@ const demanderCat=d=>hote?changerCat(d):pbEnvoi("cat",d);
 
 function onglets(){
  const t=document.createElement("div");t.className="card onglets";
- t.innerHTML=[["blind","🎧 Blind test"],["bac","✏️ Petit Bac"]].map(([k,n])=>`<button data-jeu="${k}" class="${jeu===k?"":"alt"}" ${hote?"":"disabled"}>${n}</button>`).join("");
+ t.innerHTML=[["blind","🎧 Blind test"],["bac","✏️ Petit Bac"],...Object.entries(NOMS)].map(([k,n])=>`<button data-jeu="${k}" class="${jeu===k?"":"alt"}" ${hote?"":"disabled"}>${n}</button>`).join("");
  app.prepend(t);
  t.querySelectorAll("button").forEach(b=>b.onclick=()=>{jeu=b.dataset.jeu;diffuserConf();ecranSalon()});
 }
@@ -90,7 +90,7 @@ function pbSuivante(){
 }
 function pbJouer(m){
  if(pb.actif&&pb.vue!=="res"&&pb.m&&pb.m.gid===m.gid)return;
- pb.actif=true;pb.vue="jeu";pb.m=m;jeu="bac";vueClassement=false;clearInterval(pb.timer);clearTimeout(pb.limite);
+ jx.actif=false;pb.actif=true;pb.vue="jeu";pb.m=m;jeu="bac";vueClassement=false;clearInterval(pb.timer);clearTimeout(pb.limite);
  app.innerHTML=`<p class="small">Manche ${m.num}/${m.total}</p><div class="lettre" id="lettre">?</div><div class="bar"><i id="b"></i></div><h2 id="t">La lettre arrive…</h2>
  <div class="card">${m.cats.map((c,i)=>`<label class="champ">${esc(c)}<input type="text" data-i="${i}" maxlength="40" disabled autocomplete="off" autocorrect="off" spellcheck="false"></label>`).join("")}
  <button id="stop" disabled>✋ J'ai fini</button></div>`;
