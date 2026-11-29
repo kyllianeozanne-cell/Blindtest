@@ -3,7 +3,8 @@ Object.assign(NOMS,{jamais:"🙊 Je n'ai jamais",quiz:"⚡ Quiz",emojis:"😀 Em
 Object.assign(REGLES,{jamais:"Répondez chacun en secret, puis racontez !",quiz:"10 questions. 10 points par bonne réponse, +5 au plus rapide.",emojis:"Trouvez le film, la série ou la chanson. Le premier marque le point.",puissance:"Alignez 4 pions avant l'autre.",interdit:"Au téléphone : l'un fait deviner sans dire les mots interdits, l'autre tape sa réponse. 60 secondes.",motlong:"9 lettres, 60 secondes : formez le plus long mot. 1 point par lettre."});
 const lst=t=>t.trim().split("\n").map(x=>x.split("|"));
 
-const JAMAIS=`chanté sous la douche à fond
+const JAMAIS={
+soft:`chanté sous la douche à fond
 fait semblant de ne pas voir quelqu'un dans la rue
 envoyé un message à la mauvaise personne
 pleuré devant un dessin animé
@@ -38,51 +39,168 @@ voyagé seul
 chanté au karaoké
 fait un régime qui a duré une journée
 confondu deux prénoms au pire moment
-`.trim().split("\n");
+
+fait tomber mon téléphone sur mon visage
+répondu « toi aussi » quand un serveur dit bon appétit
+poussé une porte où il fallait tirer
+fait un signe à quelqu'un qui ne me saluait pas
+parlé à un animal comme à une personne
+regardé la fin d'une série avant le début
+mis un pull à l'envers toute la journée
+oublié mon code de carte au moment de payer
+chanté des paroles totalement fausses avec assurance
+mangé un dessert avant le plat
+fait semblant d'être occupé pour ne pas répondre
+pris des dizaines de selfies pour n'en garder qu'un
+cherché mon téléphone alors que je l'avais en main
+ri tout seul dans les transports
+perdu à un jeu et boudé`.split("\n"),
+difficile:`menti à la personne que j'aimais
+lu les messages de quelqu'un sans son accord
+dit du mal de quelqu'un qui était juste derrière moi
+rompu par message
+bloqué quelqu'un sans explication
+inventé une excuse pour annuler un rendez-vous
+créé un faux compte pour surveiller quelqu'un
+regretté une rupture
+eu des sentiments pour deux personnes en même temps
+caché une relation à mes proches
+envoyé un message après une soirée et l'avoir regretté
+pleuré à cause de quelqu'un qui ne le saura jamais
+fait semblant de ne plus avoir de sentiments
+été le dernier à comprendre qu'on me draguait
+trahi un secret
+fouillé dans les photos de quelqu'un
+posté quelque chose juste pour rendre quelqu'un jaloux
+relu une vieille conversation avec un ex
+dit « je t'aime » sans le penser
+ghosté quelqu'un qui ne le méritait pas
+été jaloux du passé de quelqu'un
+menti pour paraître plus intéressant
+espionné la dernière connexion de quelqu'un
+eu un crush sur l'ami d'un ex
+gardé rancune plus d'un an`.split("\n"),
+hot:`envoyé une photo osée
+reçu un sexto au pire moment
+dormi complètement nu
+fait un bain de minuit sans maillot
+eu un rêve très chaud sur quelqu'un que je connais
+embrassé quelqu'un quelques minutes après l'avoir rencontré
+fait un strip-tease
+joué à un jeu coquin à deux
+utilisé de la chantilly autrement que sur un dessert
+été surpris en plein câlin très chaud
+eu envie de quelqu'un pendant un simple appel
+porté une tenue juste pour séduire
+fait un massage qui a dérapé
+embrassé quelqu'un dans un lieu public avec passion
+eu une aventure sans lendemain
+fait l'amour sous la douche
+fantasmé sur un uniforme
+eu un suçon à cacher
+essayé les yeux bandés
+fait l'amour ailleurs que dans un lit
+envoyé un vocal très suggestif
+pensé à la personne au bout du fil de façon pas très sage
+voulu réaliser un fantasme sans oser le dire
+fait un jeu de rôle coquin
+regardé quelqu'un se déshabiller en faisant semblant de ne pas regarder`.split("\n")};
 
 // question | bonne réponse | trois mauvaises
-const QUIZ=lst(`
-Quelle est la capitale de l'Australie ?|Canberra|Sydney|Melbourne|Perth
+const QUIZ={
+facile:lst(`
+Quelle est la capitale de la France ?|Paris|Lyon|Marseille|Lille
+Combien de jours dans une semaine ?|7|5|6|8
+Quel animal dit « miaou » ?|Le chat|Le chien|La vache|Le cheval
+De quelle couleur est une banane mûre ?|Jaune|Bleue|Rouge|Violette
+Combien de pattes a une araignée ?|8|6|10|4
+Quel est le premier mois de l'année ?|Janvier|Mars|Septembre|Décembre
+Où vit un poisson ?|Dans l'eau|Dans le sable|Dans les arbres|Sous terre
+Quelle est la capitale de l'Espagne ?|Madrid|Barcelone|Séville|Valence
+Combien font 9 + 6 ?|15|14|16|13
+Quel sport se joue avec une raquette et un filet ?|Le tennis|Le football|Le judo|Le rugby
+Quelle saison vient après l'hiver ?|Le printemps|L'été|L'automne|La mousson
+Quel métier éteint les incendies ?|Pompier|Boulanger|Facteur|Dentiste
+Qui est la compagne de Mickey ?|Minnie|Daisy|Clarabelle|Blanche-Neige
+Combien de roues a un vélo ?|2|3|4|1
+Quelle ville est connue pour le Vieux-Port ?|Marseille|Nantes|Dijon|Reims
 Combien de joueurs dans une équipe de football sur le terrain ?|11|9|10|12
-Qui a peint la Joconde ?|Léonard de Vinci|Michel-Ange|Picasso|Monet
 Quel est le plus grand océan ?|Pacifique|Atlantique|Indien|Arctique
+Combien de côtés a un hexagone ?|6|5|7|8
+Dans quel pays se trouve Marrakech ?|Maroc|Tunisie|Algérie|Égypte
+Quel animal est le plus rapide sur terre ?|Le guépard|Le lion|L'antilope|Le cheval
+Combien de cartes dans un jeu classique sans jokers ?|52|32|48|54
+Quel sport pratique Teddy Riner ?|Le judo|La boxe|La lutte|Le karaté
+Quel pays a la forme d'une botte ?|L'Italie|La Grèce|Le Portugal|La Croatie
+Combien de temps met la Terre à tourner autour du Soleil ?|Environ 365 jours|24 heures|30 jours|10 ans
+Dans quelle ville se trouve le Colisée ?|Rome|Athènes|Naples|Milan
+Quelle couleur obtient-on avec du bleu et du jaune ?|Vert|Violet|Orange|Marron
+Quel est le nombre d'anneaux olympiques ?|5|4|6|7
+Qui a chanté « Thriller » ?|Michael Jackson|Prince|Madonna|Stevie Wonder
+Combien font 7 × 8 ?|56|54|64|48
+Quel organe pompe le sang ?|Le cœur|Le foie|Le poumon|Le rein
+Dans « Le Roi lion », comment s'appelle le père de Simba ?|Mufasa|Scar|Rafiki|Timon
+Quel fruit donne le vin ?|Le raisin|La pomme|La prune|La cerise
+Combien de cordes a une guitare classique ?|6|4|5|7`),
+moyen:lst(`
+Quelle est la capitale de la Suisse ?|Berne|Genève|Zurich|Lausanne
+Qui a composé « La Flûte enchantée » ?|Mozart|Beethoven|Bach|Vivaldi
+Quel est le plus grand désert chaud du monde ?|Le Sahara|Le Gobi|Le Kalahari|L'Atacama
+Combien de joueurs dans une équipe de basket sur le terrain ?|5|6|7|4
+Quelle est la capitale de l'Argentine ?|Buenos Aires|Santiago|Lima|Montevideo
+Qui a écrit « Roméo et Juliette » ?|Shakespeare|Molière|Racine|Dickens
+Quelle vitamine le soleil aide-t-il à produire ?|La vitamine D|La vitamine C|La vitamine A|La vitamine B12
+En quelle année le mur de Berlin est-il tombé ?|1989|1979|1991|1985
+Quel océan borde la côte ouest de la France ?|L'Atlantique|Le Pacifique|L'Indien|L'Arctique
+Quelle est la capitale de la Turquie ?|Ankara|Istanbul|Izmir|Antalya
+Qui a peint « La Nuit étoilée » ?|Van Gogh|Monet|Dalí|Matisse
+Combien de dents a un adulte, dents de sagesse comprises ?|32|28|30|36
+Dans quel pays se trouve le Machu Picchu ?|Le Pérou|Le Mexique|La Bolivie|Le Chili
+Quel est l'élément chimique de symbole O ?|L'oxygène|L'or|L'osmium|L'ozone
+Quelle ville accueille le festival de cinéma à la Palme d'or ?|Cannes|Deauville|Nice|Venise
+Quelle est la capitale de l'Australie ?|Canberra|Sydney|Melbourne|Perth
+Qui a peint la Joconde ?|Léonard de Vinci|Michel-Ange|Picasso|Monet
 En quelle année l'homme a-t-il marché sur la Lune ?|1969|1959|1975|1981
 Quelle planète est surnommée la planète rouge ?|Mars|Vénus|Jupiter|Mercure
-Combien de côtés a un hexagone ?|6|5|7|8
 Quel est le plus long fleuve de France ?|La Loire|La Seine|Le Rhône|La Garonne
-Dans quel pays se trouve Marrakech ?|Maroc|Tunisie|Algérie|Égypte
 Qui a écrit « Les Misérables » ?|Victor Hugo|Émile Zola|Molière|Balzac
-Quel animal est le plus rapide sur terre ?|Le guépard|Le lion|L'antilope|Le cheval
 Combien d'os compte le corps humain adulte ?|206|106|306|412
 Quelle est la monnaie du Japon ?|Le yen|Le yuan|Le won|Le dollar
 Quel gaz les plantes absorbent-elles ?|Le dioxyde de carbone|L'oxygène|L'hélium|L'hydrogène
 En quelle année la Révolution française a-t-elle commencé ?|1789|1689|1815|1848
 Quel est le plus haut sommet du monde ?|L'Everest|Le K2|Le mont Blanc|Le Kilimandjaro
 Quelle ville accueille la tour de Pise ?|Pise|Rome|Florence|Venise
-Combien de cartes dans un jeu classique sans jokers ?|52|32|48|54
-Quel sport pratique Teddy Riner ?|Le judo|La boxe|La lutte|Le karaté
 Quel est le symbole chimique de l'or ?|Au|Or|Ag|Fe
 Qui est l'auteur du « Petit Prince » ?|Saint-Exupéry|Jules Verne|Camus|Perrault
-Quel pays a la forme d'une botte ?|L'Italie|La Grèce|Le Portugal|La Croatie
-Combien de temps met la Terre à tourner autour du Soleil ?|Environ 365 jours|24 heures|30 jours|10 ans
 Quel est le plus grand mammifère ?|La baleine bleue|L'éléphant|La girafe|Le cachalot
-Dans quelle ville se trouve le Colisée ?|Rome|Athènes|Naples|Milan
-Quelle couleur obtient-on avec du bleu et du jaune ?|Vert|Violet|Orange|Marron
-Quel est le nombre d'anneaux olympiques ?|5|4|6|7
 Quelle est la capitale du Canada ?|Ottawa|Toronto|Montréal|Vancouver
-Qui a chanté « Thriller » ?|Michael Jackson|Prince|Madonna|Stevie Wonder
 Quel département porte le numéro 13 ?|Bouches-du-Rhône|Rhône|Nord|Gironde
-Combien font 7 × 8 ?|56|54|64|48
-Quel organe pompe le sang ?|Le cœur|Le foie|Le poumon|Le rein
 Quelle est la langue officielle du Brésil ?|Le portugais|L'espagnol|Le brésilien|L'anglais
-Dans « Le Roi lion », comment s'appelle le père de Simba ?|Mufasa|Scar|Rafiki|Timon
 Quel est le plus petit pays du monde ?|Le Vatican|Monaco|Malte|Andorre
 À quelle température l'eau bout-elle au niveau de la mer ?|100 °C|90 °C|120 °C|80 °C
 Quel roi était surnommé le Roi-Soleil ?|Louis XIV|Louis XVI|François Ier|Henri IV
-Quelle équipe a gagné la Coupe du monde de football 2018 ?|La France|La Croatie|Le Brésil|L'Argentine
-Quel fruit donne le vin ?|Le raisin|La pomme|La prune|La cerise
-Combien de cordes a une guitare classique ?|6|4|5|7
-`);
+Quelle équipe a gagné la Coupe du monde de football 2018 ?|La France|La Croatie|Le Brésil|L'Argentine`),
+difficile:lst(`
+Quelle est la capitale de la Mongolie ?|Oulan-Bator|Astana|Tachkent|Bichkek
+En quelle année a eu lieu la bataille de Marignan ?|1515|1415|1610|1214
+Quel est le symbole chimique du potassium ?|K|P|Po|Pt
+Qui a écrit « Le Rouge et le Noir » ?|Stendhal|Flaubert|Balzac|Zola
+Quelle est la capitale de la Nouvelle-Zélande ?|Wellington|Auckland|Christchurch|Hamilton
+Quel est le plus long os du corps humain ?|Le fémur|Le tibia|L'humérus|Le péroné
+Quel traité a mis fin à la guerre entre les Alliés et l'Allemagne en 1919 ?|Versailles|Vienne|Rome|Utrecht
+Quelle planète possède le satellite Titan ?|Saturne|Jupiter|Uranus|Neptune
+Qui a sculpté « Le Penseur » ?|Rodin|Michel-Ange|Bartholdi|Giacometti
+Quel est le plus grand lac d'eau douce d'Afrique ?|Le lac Victoria|Le lac Tanganyika|Le lac Malawi|Le lac Tchad
+Combien de faces a un icosaèdre ?|20|12|16|24
+Quel pays a pour capitale Tbilissi ?|La Géorgie|L'Arménie|L'Azerbaïdjan|La Moldavie
+Qui a formulé la théorie de la relativité ?|Einstein|Newton|Bohr|Galilée
+En quelle année Constantinople est-elle tombée aux mains des Ottomans ?|1453|1492|1204|1389
+Quel auteur a créé le détective Hercule Poirot ?|Agatha Christie|Conan Doyle|Simenon|Maurice Leblanc
+Quelle est l'unité de la résistance électrique ?|L'ohm|Le volt|L'ampère|Le watt
+Quel organe produit l'insuline ?|Le pancréas|Le foie|La rate|Le rein
+Quel est le plus profond océan ?|Le Pacifique|L'Atlantique|L'Indien|L'Arctique
+Qui a peint le plafond de la chapelle Sixtine ?|Michel-Ange|Raphaël|Botticelli|Le Caravage
+Quelle est la monnaie de la Suisse ?|Le franc suisse|L'euro|La couronne|Le florin`)};
 
 // emojis | réponse(s) acceptée(s), séparées par / | type
 const EMOJIS=lst(`
@@ -127,6 +245,34 @@ const EMOJIS=lst(`
 ✨🌃🚗|Blinding Lights|Chanson
 👑🐝|Beyoncé|Artiste
 🌕🚶|Billie Jean|Chanson
+🐼🥋|Kung Fu Panda|Film
+🦈🌊😱|Les Dents de la mer|Film
+🧊🦣🐿️|L'Âge de glace|Film
+👸🍎😴|Blanche-Neige|Film
+🧜‍♀️🌊|La Petite Sirène|Film
+🐘👂✈️|Dumbo|Film
+🚗⚡🕰️|Retour vers le futur|Film
+🌹👹📚|La Belle et la Bête|Film
+🕵️‍♂️🔫🍸|James Bond|Film
+🐒🌴👦|Le Livre de la jungle/Tarzan|Film
+💛👓🍌|Les Minions/Moi moche et méchant|Film
+🧠😀😢😡|Vice-versa|Film
+🤖🌱🚀|Wall-E|Film
+🦍🏙️✈️|King Kong|Film
+🗡️🛡️🏛️|Gladiator|Film
+🌌⚔️🤖|Star Wars|Film
+🏝️🏐🧔|Seul au monde|Film
+🥷🍥🦊|Naruto|Série
+🏴‍☠️👒🍖|One Piece|Série
+🟡📺👨‍👩‍👧|Les Simpson|Série
+🧽🍍🌊|Bob l'éponge|Série
+👨‍⚕️🦯💊|Dr House|Série
+🏥💉❤️|Grey's Anatomy|Série
+👑🇬🇧📺|The Crown|Série
+🔥💃🎶|Allumer le feu|Chanson
+🌈🦄🎤|Over the Rainbow|Chanson
+👶🦈🎵|Baby Shark|Chanson
+💐🌸💋|Flowers|Chanson
 `);
 
 // mot à faire deviner | mots interdits
@@ -166,6 +312,36 @@ Voiture|conduire, roues, moteur
 Cadeau|offrir, anniversaire, Noël
 Docteur|malade, soigner, hôpital
 Montagne|haut, ski, sommet
+Sushi|Japon, poisson, riz
+Lit|dormir, chambre, oreiller
+Soleil|chaud, ciel, été
+Musique|chanson, écouter, notes
+Chat|miaou, animal, moustaches
+Banque|argent, compte, carte
+Camping|tente, forêt, dormir
+Mariée|robe, blanc, mariage
+Dentiste|dents, bouche, carie
+Train|gare, rails, SNCF
+Bonbon|sucre, enfant, manger
+Pluie|eau, nuage, parapluie
+Sirène|poisson, mer, queue
+Cadenas|clé, fermer, vélo
+Pyramide|Égypte, triangle, pharaon
+Chaussette|pied, chaussure, paire
+Escalier|marches, monter, étage
+Glaçon|froid, eau, boisson
+Roi|couronne, reine, château
+Massage|mains, dos, détente
+Selfie|photo, téléphone, soi
+Insomnie|dormir, nuit, fatigue
+Crêpe|Bretagne, poêle, Chandeleur
+Aquarium|poisson, eau, verre
+Volcan|lave, montagne, éruption
+Ascenseur|monter, étage, bouton
+Moustache|poils, lèvre, barbe
+Karaoké|chanter, micro, paroles
+Pique-nique|herbe, manger, panier
+Déménagement|cartons, maison, camion
 `);
 
 // ---------- Mise en place ----------
@@ -176,8 +352,8 @@ function tirageLettres(){
 }
 function preparer(e){
  const ids=e.ids;
- if(e.type==="jamais")Object.assign(e,{pile:jamaisVus("jamais",JAMAIS,12),num:0,votes:{}});
- if(e.type==="quiz")Object.assign(e,{pile:jamaisVus("quiz",QUIZ,10).map(q=>{const choix=mix(q.slice(1,5));return{q:q[0],choix,bon:choix.indexOf(q[1])}}),num:0,votes:{},premier:null});
+ if(e.type==="jamais")Object.assign(e,{pile:jamaisVus("jamais-"+e.mode,JAMAIS[e.mode],12),num:0,votes:{},ok:e.mode==="hot"?{}:null});
+ if(e.type==="quiz")Object.assign(e,{pile:jamaisVus("quiz-"+e.mode,QUIZ[e.mode],10).map(q=>{const choix=mix(q.slice(1,5));return{q:q[0],choix,bon:choix.indexOf(q[1])}}),num:0,votes:{},premier:null});
  if(e.type==="emojis")Object.assign(e,{pile:jamaisVus("emojis",EMOJIS,10),num:0,trouve:null});
  if(e.type==="puissance")Object.assign(e,{pions:Array(42).fill(0),tour:ids[Math.random()*2|0],aligne:null});
  if(e.type==="interdit")Object.assign(e,{pile:jamaisVus("interdit",INTERDITS,20),num:0,tourNum:0,reponse:""});
@@ -233,6 +409,8 @@ function actionNouveaux(e,de,a){
  const tous=o=>e.ids.every(i=>o[i]!==undefined), autre=e.ids.find(i=>i!==de);
  const avancer=()=>{e.num++;e.votes={};e.premier=null;e.trouve=null;if(e.num>=e.pile.length)terminer();else diffuser()};
  if(e.type==="jamais"){
+  if(a.accepte&&e.ok){e.ok[de]=true;if(e.ids.every(i=>e.ok[i]))e.ok=null;diffuser();return}
+  if(e.ok)return;
   const revele=tous(e.votes);
   if((a.v===0||a.v===1)&&e.votes[de]===undefined){e.votes[de]=a.v;diffuser()}
   if((a.suite&&revele)||a.passer)avancer();
@@ -287,6 +465,7 @@ function vueNouveaux(e){
  const saisie=(ph)=>`<input type="text" id="saisie" autocomplete="off" autocorrect="off" placeholder="${ph}"><button id="envoi">Valider</button>`;
  if(e.type==="jamais"){
   if(e.termine)return `<div class="card"><h2>🙊 C'est fini !</h2><p class="small">Vous avez de quoi discuter.</p></div>`;
+  if(e.ok)return accord(e);
   const revele=tous(e.votes), mien=e.votes[id], mots=["✋ Je l'ai déjà fait","😇 Jamais"];
   return `<div class="card"><p class="small">${e.num+1}/${e.pile.length}</p><h2>Je n'ai jamais ${esc(e.pile[e.num])}</h2>
   ${revele?e.ids.map(i=>`<div class="row">${avatar(e.joueurs[i])}<b>${qui(i)}</b>${mots[e.votes[i]]}</div>`).join("")+bouton({suite:1},"Suivant ➡️"):mien===undefined?bouton({v:0},mots[0],"choice")+bouton({v:1},mots[1],"choice")+bouton({passer:1},"Passer","alt"):`<p class="small">En attente de l'autre…</p>`}</div>`;
