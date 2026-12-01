@@ -51,7 +51,8 @@ function diffuser(){
 
 // d'abord les questions jamais posées, puis les plus anciennes
 function jamaisVus(cle,liste,n){
- const vus=load("jx_vus_"+cle,[]), k=q=>String(q);
+ const k=q=>String(Array.isArray(q)?q[0]:q);
+ const vus=load("jx_vus_"+cle,[]).map(v=>{const a=liste.find(q=>String(q)===v);return a?k(a):v});
  const choisis=mix(liste).sort((a,b)=>vus.indexOf(k(a))-vus.indexOf(k(b))).slice(0,n);
  save("jx_vus_"+cle,[...vus.filter(v=>!choisis.some(q=>k(q)===v)),...choisis.map(k)]);
  return mix(choisis);
@@ -75,8 +76,8 @@ function jxLancer(type,mode){
  if(ids.length<2)return alert("Il faut être deux pour jouer. Envoie l'invitation !");
  clearTimeout(jx.minuteur);jx.traits=[];
  const e={type,mode,gid:Date.now().toString(36)+salon,ids,joueurs:{...joueurs},scores:Object.fromEntries(ids.map(i=>[i,0])),termine:false};
- if(type==="mots")Object.assign(e,grille());
- if(type==="pendu"){const cat=mix(Object.keys(PENDU))[0];Object.assign(e,{cat,mot:mix(PENDU[cat].split(","))[0],lettres:[],erreurs:0,tour:ids[Math.random()*ids.length|0]})}
+ if(type==="mots"){Object.assign(e,grille());const v=load("jx_vus_croises",[]),m=e.mots.map(w=>w.m);save("jx_vus_croises",[...v.filter(x=>!m.includes(x)),...m])}
+ if(type==="pendu"){const mot=jamaisVus("pendu",Object.values(PENDU).join(",").split(","),1)[0],cat=Object.keys(PENDU).find(k=>PENDU[k].split(",").includes(mot));Object.assign(e,{cat,mot,lettres:[],erreurs:0,tour:ids[Math.random()*ids.length|0]})}
  if(type==="dessin")Object.assign(e,{pile:jamaisVus("dessin-"+mode,DESSINS[mode],6),num:0});
  if(type==="prefere")Object.assign(e,{pile:jamaisVus("prefere-"+mode,PREFERES[mode],10),num:0,votes:{},accords:0,ok:mode==="hot"?{}:null});
  if(type==="connais")Object.assign(e,{pile:jamaisVus("connais",CONNAIS,10),num:0,reponse:null,devine:null});
@@ -163,7 +164,8 @@ function grille(){
     else if(lu(cx+dy,cy+dx)||lu(cx-dy,cy-dx))return 0}
    return croise<m.length?croise:0};
   const poser=(m,indice,x,y,h)=>{for(let i=0;i<m.length;i++)cases[(x+(h?i:0))+","+(y+(h?0:i))]=m[i];mots.push({m,indice,x,y,h})};
-  for(const[m,indice]of mix(CROISES)){
+  const vus=load("jx_vus_croises",[]);
+  for(const[m,indice]of mix(CROISES).sort((a,b)=>vus.indexOf(a[0])-vus.indexOf(b[0]))){
    if(mots.length>=10)break;
    if(!mots.length){poser(m,indice,Math.floor((T-m.length)/2),5,true);continue}
    const places=[];

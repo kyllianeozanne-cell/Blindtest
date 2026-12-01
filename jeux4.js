@@ -51,8 +51,8 @@ const preparerAv=preparer, demarrerAv=demarrerType, actionAv=actionNouveaux, vue
 preparer=function(e){
  preparerAv(e);
  if(e.type==="chrono")Object.assign(e,{num:1,total:5,temps:{},gagnant:undefined});
- if(e.type==="menu")Object.assign(e,{num:0,votes:{},menu:[]});
- if(e.type==="predictions"){Object.assign(e,{pile:jamaisVus("predictions",CONNAIS,10),num:0,reponse:null,pari:null});e.ids.forEach(i=>e.scores[i]=100)}
+ if(e.type==="menu")Object.assign(e,{num:0,votes:{},menu:[],etapes:jamaisVus("menu",MENU,8)});
+ if(e.type==="predictions"){Object.assign(e,{pile:jamaisVus("connais",CONNAIS,10),num:0,reponse:null,pari:null});e.ids.forEach(i=>e.scores[i]=100)}
  if(e.type==="tribunal")Object.assign(e,{pile:jamaisVus("tribunal",TRIBUNAL,5),num:0,avis:{},camp:0});
  if(e.type==="sudoku")Object.assign(e,sudoku());
  if(e.type==="chevaux")Object.assign(e,{pions:Object.fromEntries(e.ids.map(i=>[i,[-1,-1]])),tour:e.ids[Math.random()*2|0],de:null,info:""});
@@ -77,7 +77,7 @@ actionNouveaux=function(e,de,a){
    if(tous(e.votes)){const v=e.ids.map(i=>e.votes[i]),accord=v[0]===v[1];e.menu.push({v:accord?v[0]:mix(v)[0],accord})}
    diffuser();
   }
-  if(a.suite&&choisi){e.num++;e.votes={};if(e.num>=MENU.length)return terminer();diffuser()}
+  if(a.suite&&choisi){e.num++;e.votes={};if(e.num>=e.etapes.length)return terminer();diffuser()}
   return;
  }
  if(e.type==="predictions"){
@@ -135,9 +135,9 @@ vueNouveaux=function(e){
   :e.temps[id]!==undefined?`<h2>C'est noté 🤫</h2>${attente}`:`<h2>Vise 10 secondes pile</h2><button id="top" class="zone">Démarrer</button>`}</div>`;
  }
  if(e.type==="menu"){
-  if(e.termine)return `<div class="card"><h2>🍣 Votre rendez-vous idéal</h2>${e.menu.map((m,k)=>`<div class="row"><b>${esc(MENU[k][0])}</b><span>${esc(MENU[k][1][m.v])} ${m.accord?"💞":"🎲"}</span></div>`).join("")}<p class="small">💞 choisi à deux · 🎲 tiré au sort. Plus qu'à le faire en vrai !</p></div>`;
-  const[titre,options]=MENU[e.num], choisi=e.menu.length>e.num, mien=e.votes[id];
-  return `<div class="card"><p class="small">Étape ${e.num+1}/${MENU.length}</p><h2>${esc(titre)}</h2>
+  if(e.termine)return `<div class="card"><h2>🍣 Votre rendez-vous idéal</h2>${e.menu.map((m,k)=>`<div class="row"><b>${esc(e.etapes[k][0])}</b><span>${esc(e.etapes[k][1][m.v])} ${m.accord?"💞":"🎲"}</span></div>`).join("")}<p class="small">💞 choisi à deux · 🎲 tiré au sort. Plus qu'à le faire en vrai !</p></div>`;
+  const[titre,options]=e.etapes[e.num], choisi=e.menu.length>e.num, mien=e.votes[id];
+  return `<div class="card"><p class="small">Étape ${e.num+1}/${e.etapes.length}</p><h2>${esc(titre)}</h2>
   ${options.map((o,v)=>`<button class="choice ${mien===v?"sel":""} ${choisi&&e.menu[e.num].v===v?"good":""}" data-a='{"v":${v}}' ${mien!==undefined?"disabled":""}>${esc(o)}${choisi?`<br><small>${e.ids.filter(i=>e.votes[i]===v).map(qui).join(" et ")}</small>`:""}</button>`).join("")}
   ${choisi?`<h2>${e.menu[e.num].accord?"D'accord tous les deux 💞":"Le hasard a tranché 🎲"}</h2>${bouton({suite:1},"Suivant")}`:mien!==undefined?attente:""}</div>`;
  }
