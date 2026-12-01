@@ -51,17 +51,21 @@ function changerCat({cat,ajout}){
 }
 const demanderCat=d=>hote?changerCat(d):pbEnvoi("cat",d);
 
+// choix du jeu, rangé par envie
+const FAMILLES={"Musique et culture":["blind","quiz","emojis"],"Les mots":["bac","mots","pendu","motlong","interdit","cerveau"],
+"En duel":["reflexe","code","puissance","morpion","bataille","dessin"],"Entre vous":["prefere","jamais","connais","mensonge"]};
 function onglets(){
- const t=document.createElement("div");t.className="card onglets";
- t.innerHTML=[["blind","🎧 Blind test"],["bac","✏️ Petit Bac"],...Object.entries(NOMS)].map(([k,n])=>`<button data-jeu="${k}" class="${jeu===k?"":"alt"}" ${hote?"":"disabled"}>${n}</button>`).join("");
- app.prepend(t);
- t.querySelectorAll("button").forEach(b=>b.onclick=()=>{jeu=b.dataset.jeu;diffuserConf();ecranSalon()});
+ const noms={blind:"🎧 Blind test",bac:"✏️ Petit Bac",...NOMS};
+ const t=document.createElement("div");t.className="menu";
+ t.innerHTML=Object.entries(FAMILLES).map(([f,l])=>`<h2>${f}</h2><div class="tuiles">${l.map(k=>{const i=noms[k].indexOf(" ");
+  return `<button data-jeu="${k}" class="${jeu===k?"on":""}" aria-pressed="${jeu===k}" ${hote?"":"disabled"}><span>${noms[k].slice(0,i)}</span>${noms[k].slice(i+1)}</button>`}).join("")}</div>`).join("");
+ app.appendChild(t);
+ t.querySelectorAll("button").forEach(b=>b.onclick=()=>{jeu=b.dataset.jeu;diffuserConf();ecranSalon();window.scrollTo({top:0,behavior:"smooth"})});
 }
 function salonBac(){
  const saisie=$("#perso")?.value||"", c=pb.conf;
  const puce=x=>`<button class="puce ${c.cats.includes(x)?"on":""}" data-cat="${esc(x)}">${esc(x)}</button>`;
- app.innerHTML=`<div class="card"><h2>Dans le salon</h2>${Object.values(joueurs).map(j=>`<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b>${j.hote?"👑":""}</div>`).join("")}
- ${hote?`<button id="inv">📨 Partager l'invitation</button>`:""}</div>
+ app.innerHTML=`${duo()}
  <div class="card"><h2>Choisissez les catégories (${c.cats.length}/15)</h2>
  ${Object.entries(RUBRIQUES).map(([r,l])=>`<p class="small">${r}</p><div class="puces">${l.map(puce).join("")}</div>`).join("")}
  ${c.perso.length?`<p class="small">✨ Vos idées</p><div class="puces">${c.perso.map(puce).join("")}</div>`:""}

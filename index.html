@@ -4,65 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soirée Jeux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1c1148">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#2b1055,#7b2ff7 60%,#f107a3) fixed;color:#fff;min-height:100vh}
-main{max-width:440px;margin:0 auto;padding:20px 16px 40px}
-h1{text-align:center;font-size:2rem;margin:8px 0 18px}
-h2{font-size:1.1rem;margin:14px 0 8px;text-align:center}
-.card{background:#ffffff1f;border-radius:20px;padding:16px;margin-bottom:12px}
-input[type=text],select{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;margin-bottom:10px;background:#fff;color:#222}
-button{width:100%;padding:15px;border:0;border-radius:14px;font-size:1rem;font-weight:700;background:#ffd60a;color:#222;margin-top:8px;cursor:pointer}
-button.alt{background:#ffffff33;color:#fff}
-button:disabled{opacity:.55}
+:root{--nuit:#1c1148;--panneau:#2b1d66;--trait:#47368c;--soleil:#ffc93c;--corail:#ff5c8a;--lagon:#35e0d0;--creme:#fff8f0;--encre:#221551;--doux:#c9bff2;
+ --titre:"Bricolage Grotesque",system-ui,sans-serif;--texte:"Figtree",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--nuit)}
+body{font-family:var(--texte);color:var(--creme);min-height:100vh;line-height:1.4;
+ background:radial-gradient(90% 45% at 100% 0,#ff5c8a40,transparent 70%),radial-gradient(90% 50% at 0 100%,#35e0d02e,transparent 70%),var(--nuit);background-attachment:fixed}
+main{max-width:440px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font:800 1.7rem/1 var(--titre);letter-spacing:-.02em;margin:6px 4px 16px}
+h2{font:800 1.22rem/1.2 var(--titre);letter-spacing:-.01em;margin:14px 0 10px;text-align:center}
+.card{background:var(--panneau);border:1px solid var(--trait);border-radius:24px;padding:18px;margin-bottom:14px}
+.card>h2:first-child{margin-top:0}
+.small{font-size:.88rem;color:var(--doux);text-align:center;margin-top:8px}
+input[type=text],select{width:100%;padding:15px 16px;border:2px solid transparent;border-radius:16px;font:600 16px var(--texte);margin-bottom:10px;background:var(--creme);color:var(--encre)}
+select{appearance:none;-webkit-appearance:none;padding-right:42px;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23221551' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 16px center}
+input[type=file]{width:100%;margin:8px 0;color:var(--doux);font:inherit}
+input[type=file]::file-selector-button{font:800 .9rem var(--texte);background:var(--creme);color:var(--encre);border:0;border-radius:12px;padding:10px 14px;margin-right:10px}
+#app>.small{margin:0 0 12px}
+input:focus-visible,select:focus-visible{outline:none;border-color:var(--lagon)}
+button{width:100%;padding:15px;border:0;border-radius:18px;font:800 1rem var(--texte);background:var(--soleil);color:var(--encre);margin-top:8px;cursor:pointer;box-shadow:0 4px 0 #c78f0a;transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #c78f0a}
+button:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}
+button.alt{background:transparent;color:var(--creme);border:2px solid var(--trait);box-shadow:none}
+button:disabled{opacity:.55;cursor:default}
+.duo{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 6px}
+.joueur{flex:1;min-width:0;text-align:center}
+.joueur .av{width:76px;height:76px;font-size:2.5rem;border:4px solid var(--lagon);background:#ffffff14}
+.joueur+.onde+.joueur .av{border-color:var(--corail)}
+.joueur b{display:block;font:800 1rem var(--titre);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}
+.joueur small{color:var(--doux)}
+.joueur.vide .av{border-style:dashed;border-color:var(--trait)!important}
+.onde{display:flex;align-items:center;gap:3px;height:40px;margin-bottom:34px}
+.onde i{width:4px;height:100%;border-radius:4px;background:linear-gradient(var(--lagon),var(--corail));transform:scaleY(.25);animation:onde 1.1s ease-in-out infinite}
+.onde i:nth-child(2){animation-delay:.15s}.onde i:nth-child(3){animation-delay:.3s}.onde i:nth-child(4){animation-delay:.45s}.onde i:nth-child(5){animation-delay:.6s}
+.onde.attente i{animation:none}
+@keyframes onde{50%{transform:scaleY(1)}}
+.menu h2{text-align:left;margin:18px 4px 8px}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tuiles button{margin:0;padding:12px 4px 10px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panneau);color:var(--creme);border:2px solid var(--trait);box-shadow:none;font-size:.78rem;line-height:1.15;font-weight:600}
+.tuiles button span{font-size:1.9rem;line-height:1}
+.tuiles button.on{background:var(--creme);color:var(--encre);border-color:var(--soleil);box-shadow:0 4px 0 var(--soleil);font-weight:800}
+.tuiles button:disabled{opacity:.6}.tuiles button.on:disabled{opacity:1}
 .emos{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
-.emos button{margin:0;padding:8px 0;font-size:1.4rem;background:#ffffff22}
-.emos button.on{background:#ffd60a}
-label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
-.av{width:42px;height:42px;border-radius:50%;background:#fff3;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;overflow:hidden;flex:none}
+.emos button{margin:0;padding:8px 0;font-size:1.4rem;background:#ffffff14;box-shadow:none}
+.emos button.on{background:var(--soleil)}
+.av{width:42px;height:42px;border-radius:50%;background:#ffffff26;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;overflow:hidden;flex:none}
 .av img{width:100%;height:100%;object-fit:cover}
-.row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.row+.row{border-top:1px solid var(--trait)}
 .row b{flex:1}
-.bar{height:12px;background:#fff3;border-radius:9px;overflow:hidden;margin:10px 0}
-.bar i{display:block;height:100%;background:#ffd60a;width:100%}
-.choice{background:#fff;color:#222;text-align:left}
-.choice.sel{outline:4px solid #ffd60a}
-.choice.good{background:#34d399}
-.choice.bad{background:#fb7185}
-.small{font-size:.85rem;opacity:.85;text-align:center;margin-top:8px}
-.onglets{display:flex;gap:8px}.onglets button{margin:0}.onglets button:disabled{opacity:1}.onglets button.alt:disabled{opacity:.5}
-.puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.puces .puce{width:auto;margin:0;padding:9px 12px;font-size:.85rem;background:#ffffff2e;color:#fff}.puces .puce.on{background:#ffd60a;color:#222}
-.lettre{font-size:5rem;font-weight:800;text-align:center;line-height:1.1}
-.champ{display:block;font-weight:700;font-size:.9rem}.champ input[type=text]{margin-top:4px}
-.onglets{display:grid!important;grid-template-columns:1fr 1fr 1fr}.onglets button{padding:10px 3px;font-size:.78rem}
+.bar{height:12px;background:#ffffff1f;border-radius:9px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--corail),var(--soleil));width:100%}
+.choice{background:var(--creme);color:var(--encre);text-align:left;box-shadow:0 4px 0 #b9aee6;margin-top:12px}
+.choice:active:not(:disabled){box-shadow:0 1px 0 #b9aee6}
+.choice:disabled{opacity:.8}
+.choice.sel{outline:4px solid var(--soleil);opacity:1}
+.choice.good{background:var(--lagon);opacity:1}.choice.bad{background:var(--corail);opacity:1}
+.puces{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.puces .puce{width:auto;margin:0;padding:10px 13px;font-size:.85rem;font-weight:600;background:transparent;color:var(--creme);border:2px solid var(--trait);box-shadow:none;border-radius:99px}
+.puces .puce.on{background:var(--soleil);border-color:var(--soleil);color:var(--encre);font-weight:800}
+.lettre{font:800 6.5rem/1.1 var(--titre);text-align:center;color:var(--soleil)}
+.champ{display:block;font-weight:600;font-size:.92rem}.champ input[type=text]{margin-top:5px}
 .croises{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;margin:10px 0}
-.croises .c{aspect-ratio:1;background:#fff;color:#222;border-radius:4px;font-weight:800;display:flex;align-items:center;justify-content:center;position:relative}
+.croises .c{aspect-ratio:1;background:var(--creme);color:var(--encre);border-radius:5px;font-weight:800;display:flex;align-items:center;justify-content:center;position:relative}
 .croises sup{position:absolute;top:1px;left:2px;font-size:.55rem}
-.croises .c.sel{background:#ffd60a}.croises .c.j1{background:#93c5fd}.croises .c.j2{background:#f9a8d4}
-button.indice{text-align:left;padding:10px;font-size:.85rem;background:#fff;color:#222}
-.potence{display:block;width:150px;margin:0 auto}.motcache{font-size:1.5rem;font-weight:800;text-align:center;margin:12px 0;word-break:break-word}
-.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.clavier button{padding:11px 0;margin:0;background:#fff;color:#222}
-.clavier button.oui{background:#34d399}.clavier button.non{background:#fb7185}
-#toile{width:100%;aspect-ratio:1;background:#fff;border-radius:14px;touch-action:none;margin-top:8px}
-.palette{display:flex;gap:8px;margin-top:6px}.palette button{height:42px;padding:0;margin:0;border:2px solid #fff}
+.croises .c.sel{background:var(--soleil)}.croises .c.j1{background:var(--lagon)}.croises .c.j2{background:#ffa8c0}
+button.indice{text-align:left;padding:11px;font-size:.85rem;font-weight:600;background:var(--creme);color:var(--encre);box-shadow:none}
+.potence{display:block;width:150px;margin:0 auto}.motcache{font:800 1.6rem var(--titre);text-align:center;margin:12px 0;word-break:break-word}
+.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.clavier button{padding:11px 0;margin:0;background:var(--creme);color:var(--encre);box-shadow:none;border-radius:10px}
+.clavier button.oui{background:var(--lagon);opacity:1}.clavier button.non{background:var(--corail)}
+#toile{width:100%;aspect-ratio:1;background:#fff;border-radius:18px;touch-action:none;margin-top:8px}
+.palette{display:flex;gap:8px;margin-top:8px}.palette button{height:42px;padding:0;margin:0;border:3px solid var(--creme);box-shadow:none}
 .mer{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
-.mer button{aspect-ratio:1;padding:0;margin:0;border-radius:6px;background:#60a5fa;color:#fff;font-size:1rem}.mer button:disabled{opacity:1}
-.mer button.bateau{background:#475569}.mer button.eau{background:#dbeafe;color:#1e3a8a}.mer button.touche{background:#f97316}.mer button.coule{background:#7f1d1d}
+.mer button{aspect-ratio:1;padding:0;margin:0;border-radius:7px;background:#5b8cff;color:#fff;font-size:1rem;box-shadow:none}.mer button:disabled{opacity:1}
+.mer button.bateau{background:#a9b2cc}.mer button.eau{background:#dbeafe;color:#1e3a8a}.mer button.touche{background:#ff9f43}.mer button.coule{background:#8f1d3f}
 .petite{max-width:220px;margin:0 auto}.petite button{font-size:.7rem}
 .emojis{font-size:3.2rem;text-align:center;margin:12px 0}
-.p4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#1d4ed8;padding:6px;border-radius:12px;margin-top:8px}
-.p4 button{aspect-ratio:1;margin:0;padding:0;border-radius:50%;background:#fff}.p4 button:disabled{opacity:1}
-.p4 button.r{background:#ef4444}.p4 button.j{background:#facc15}.p4 button.win{outline:4px solid #22c55e}
-.tirage{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:10px 0}.tirage span{background:#fff;color:#222;border-radius:6px;text-align:center;font-weight:800;padding:8px 0}
-.morpion{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.morpion button{aspect-ratio:1;margin:0;padding:0;background:#fff;font-size:2.6rem}.morpion button:disabled{opacity:1}.morpion button.win{background:#34d399}
-.idee{color:#ffd60a;font-weight:700}
-.row button.juge{width:52px;margin:0;padding:10px 0;background:#ffffff33}
+.p4{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:#3b5bdb;padding:8px;border-radius:18px;margin-top:8px}
+.p4 button{aspect-ratio:1;margin:0;padding:0;border-radius:50%;background:var(--nuit);box-shadow:none}.p4 button:disabled{opacity:1}
+.p4 button.r{background:var(--corail)}.p4 button.j{background:var(--soleil)}.p4 button.win{outline:4px solid var(--lagon)}
+.tirage{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:10px 0}.tirage span{background:var(--creme);color:var(--encre);border-radius:7px;text-align:center;font-weight:800;padding:9px 0;box-shadow:0 3px 0 #b9aee6}
+.morpion{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.morpion button{aspect-ratio:1;margin:0;padding:0;background:var(--creme);font-size:2.6rem;box-shadow:0 4px 0 #b9aee6}.morpion button:disabled{opacity:1}.morpion button.win{background:var(--lagon)}
+.zone{height:260px;font:800 1.8rem var(--titre);background:var(--corail);color:var(--encre);box-shadow:none;touch-action:none}
+.zone.go{background:#3ee67a}
+.essai{display:flex;gap:8px;align-items:center;padding:6px 0}.essai b{font:800 1.3rem var(--titre);letter-spacing:.15em;flex:1}
+.essai span{font-size:.78rem;font-weight:800;border-radius:99px;padding:4px 9px;color:var(--encre)}.essai .ok{background:var(--lagon)}.essai .presque{background:var(--soleil)}
+.theme{font-size:1.6rem}
+label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
+.idee{color:var(--soleil);font-weight:800}
+.row button.juge{width:52px;margin:0;padding:10px 0;background:#ffffff1f;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main><h1>🎉 Soirée Jeux</h1><div id="app"></div></main>
+<main><h1>Soirée Jeux 🎉</h1><div id="app"></div></main>
 <audio id="snd" playsinline preload="auto"></audio>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -861,6 +902,13 @@ function ecranClassement(retour){
 }
 
 // ---------- 4. Salon ----------
+// les deux joueurs face à face, reliés par une onde « en appel »
+function duo(){
+ const l=Object.values(joueurs).sort((a,b)=>!!b.hote-!!a.hote);
+ const un=j=>j?`<div class="joueur">${avatar(j)}<b>${esc(j.pseudo)}</b><small>${j.hote?"👑 crée le salon":"a rejoint"}</small></div>`:`<div class="joueur vide"><span class="av">?</span><b>Personne</b><small>en attente</small></div>`;
+ return `<div class="card"><div class="duo">${un(l[0])}<div class="onde ${l.length<2?"attente":""}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>${un(l[1])}</div>
+ ${l.slice(2).map(j=>`<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b></div>`).join("")}${hote?`<button id="inv">📨 Partager l'invitation</button>`:""}</div>`;
+}
 async function inviter(){const url=location.origin+location.pathname+"#"+new URLSearchParams({s:salon});
   try{if(navigator.share)await navigator.share({title:"Blind Test et Petit Bac",text:"Viens jouer avec moi 🎧✏️",url});
    else{await navigator.clipboard.writeText(url);alert("Lien copié !")}}catch(e){if(e.name!=="AbortError")prompt("Copie ce lien :",url)}}
@@ -869,11 +917,11 @@ function ecranSalon(){
  if(jeu==="bac"){salonBac();onglets();return}
  if(jeu!=="blind"){salonJeu();onglets();return}
  const ancien={n:$("#n")?.value,th:$("#th")?.value};
- app.innerHTML=`<div class="card"><h2>Dans le salon</h2>${Object.values(joueurs).map(j=>`<div class="row">${avatar(j)}<b>${esc(j.pseudo)}</b>${j.hote?"👑":""}</div>`).join("")}</div>
- ${hote?`<div class="card"><button id="inv">📨 Partager l'invitation</button><br><br>
+ app.innerHTML=`${duo()}
+ ${hote?`<div class="card"><h2>🎧 Blind test</h2>
  <select id="th">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
  <select id="n"><option value="5">5 manches</option><option value="10" selected>10 manches</option><option value="15">15 manches</option><option value="20">20 manches</option><option value="25">25 manches</option><option value="30">30 manches</option></select>
- <button id="start">▶️ Lancer la partie</button></div>`:`<p class="small">En attente du lancement… 👑</p>`}
+ <button id="start">▶️ Lancer la partie</button></div>`:`<div class="card"><h2>🎧 Blind test</h2><p class="small">En attente du lancement… 👑</p></div>`}
  <button class="alt" id="cl">🏆 Classement</button>
  <button class="alt" id="test">🔊 Tester le son (pendant l'appel)</button>`;
  onglets();
@@ -1040,9 +1088,10 @@ function podium(p){
 
 </script>
 <script src="exemples.js?v=1"></script>
-<script src="petitbac.js?v=4"></script>
-<script src="jeux.js?v=6"></script>
+<script src="petitbac.js?v=5"></script>
+<script src="jeux.js?v=7"></script>
 <script src="jeux2.js?v=4"></script>
+<script src="jeux3.js?v=1"></script>
 <script>ecranProfil();</script>
 </body>
 </html>
