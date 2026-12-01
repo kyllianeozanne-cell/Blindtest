@@ -96,6 +96,18 @@ button.indice{text-align:left;padding:11px;font-size:.85rem;font-weight:600;back
 .essai{display:flex;gap:8px;align-items:center;padding:6px 0}.essai b{font:800 1.3rem var(--titre);letter-spacing:.15em;flex:1}
 .essai span{font-size:.78rem;font-weight:800;border-radius:99px;padding:4px 9px;color:var(--encre)}.essai .ok{background:var(--lagon)}.essai .presque{background:var(--soleil)}
 .theme{font-size:1.6rem}
+.sudoku{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.sudoku button{height:50px;margin:0;padding:0;border-radius:8px;background:var(--creme);box-shadow:none;font:800 1.3rem var(--titre)}.sudoku button:disabled{opacity:1}
+.sudoku button:nth-child(6n+3){margin-right:6px}.sudoku button:nth-child(n+13):nth-child(-n+18),.sudoku button:nth-child(n+25):nth-child(-n+30){margin-top:6px}
+.sudoku button.fixe{background:#b9aee6}.sudoku button.j1{background:var(--lagon)}.sudoku button.j2{background:var(--corail)}.sudoku button.sel{background:var(--soleil)}
+.chiffres{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.chiffres button{padding:12px 0}
+.plateau{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;gap:3px;margin:10px 0}
+.plateau>div{background:#ffffff1c;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:0}
+.plateau>div.dep0{outline:2px solid var(--lagon)}.plateau>div.dep1{outline:2px solid var(--corail)}
+.plateau>div b{font-size:.75rem;color:var(--encre);border-radius:50%;width:17px;height:17px;display:flex;align-items:center;justify-content:center;flex:none}
+.plateau .c0{background:var(--lagon);color:var(--encre)}.plateau .c1{background:var(--corail);color:var(--encre)}
+.plateau>.centre{grid-area:2/2/8/8;flex-direction:column;gap:6px;background:transparent;text-align:center;font-size:.85rem}
+.centre p b{display:inline-flex!important}.de{font-size:3.4rem;line-height:1}
 label.chk{display:flex;gap:10px;align-items:center;padding:7px 0}
 .idee{color:var(--soleil);font-weight:800}
 .row button.juge{width:52px;margin:0;padding:10px 0;background:#ffffff1f;box-shadow:none}
@@ -1088,10 +1100,11 @@ function podium(p){
 
 </script>
 <script src="exemples.js?v=1"></script>
-<script src="petitbac.js?v=5"></script>
-<script src="jeux.js?v=7"></script>
+<script src="petitbac.js?v=6"></script>
+<script src="jeux.js?v=8"></script>
 <script src="jeux2.js?v=4"></script>
 <script src="jeux3.js?v=1"></script>
+<script src="jeux4.js?v=1"></script>
 <script>ecranProfil();</script>
 </body>
 </html>

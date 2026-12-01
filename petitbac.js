@@ -53,7 +53,7 @@ const demanderCat=d=>hote?changerCat(d):pbEnvoi("cat",d);
 
 // choix du jeu, rangé par envie
 const FAMILLES={"Musique et culture":["blind","quiz","emojis"],"Les mots":["bac","mots","pendu","motlong","interdit","cerveau"],
-"En duel":["reflexe","code","puissance","morpion","bataille","dessin"],"Entre vous":["prefere","jamais","connais","mensonge"]};
+"En duel":["reflexe","code","puissance","morpion","bataille","dessin","chrono","sudoku","chevaux"],"Entre vous":["prefere","jamais","connais","mensonge","menu","predictions","tribunal"]};
 function onglets(){
  const noms={blind:"🎧 Blind test",bac:"✏️ Petit Bac",...NOMS};
  const t=document.createElement("div");t.className="menu";

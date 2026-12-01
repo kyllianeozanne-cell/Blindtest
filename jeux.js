@@ -141,7 +141,7 @@ function jxAction(de,a){
 }
 function terminer(){
  const e=jx.etat;e.termine=true;e.limite=null;clearTimeout(jx.minuteur);
- if(!["prefere","jamais","cerveau"].includes(e.type)){const g={gid:e.gid,jeu:e.type,p:e.ids.map(i=>({k:e.joueurs[i].pseudo,s:e.scores[i]}))};jxFusion([g]);e.resume=g}
+ if(!["prefere","jamais","cerveau","menu"].includes(e.type)){const g={gid:e.gid,jeu:e.type,p:e.ids.map(i=>({k:e.joueurs[i].pseudo,s:e.scores[i]}))};jxFusion([g]);e.resume=g}
  diffuser();
 }
 function nouveauDessin(){
@@ -188,7 +188,7 @@ function jxAfficher(e){
  const bas=hote?`${e.termine?`<button id="re">🔁 Rejouer</button>`:""}<button class="alt" id="quit">⬅️ Retour au salon</button>`:"";
  let corps="";
  if(e.type==="prefere")corps=vuePrefere(e);
- else if(e.type==="jamais"||e.type==="cerveau")corps=vueNouveaux(e);
+ else if(e.type==="jamais"||e.type==="cerveau"||e.type==="menu")corps=vueNouveaux(e);
  else{corps=({mots:vueMots,pendu:vuePendu,dessin:vueDessin,connais:vueConnais,bataille:vueBataille}[e.type]||vueNouveaux)(e);
   if(e.termine){const top=Math.max(...e.ids.map(i=>e.scores[i])),g=e.ids.filter(i=>e.scores[i]===top);corps=`<h2>🏆 ${g.length>1?"Égalité !":qui(g[0])+" gagne !"}</h2>`+corps}
   corps+=tableau}
@@ -295,7 +295,7 @@ function jxFusion(liste){
 }
 function jxClassement(){
  vueClassement=true;const h=load("jx_hist",[]);
- app.innerHTML=Object.entries(NOMS).filter(([k])=>!["prefere","jamais","cerveau"].includes(k)).map(([k,nom])=>{const t={};
+ app.innerHTML=Object.entries(NOMS).filter(([k])=>!["prefere","jamais","cerveau","menu"].includes(k)).map(([k,nom])=>{const t={};
   h.filter(g=>g.jeu===k).forEach(g=>{const top=Math.max(...g.p.map(j=>j.s)),seul=g.p.filter(j=>j.s===top).length===1;
    g.p.forEach(j=>{const c=t[simple(j.k)||j.k]??={k:j.k,v:0,j:0,r:0};c.j++;c.r=Math.max(c.r,Number(j.s)||0);if(seul&&j.s===top)c.v++})});
   return `<div class="card"><h2>${nom}</h2>${Object.values(t).sort((a,b)=>b.v-a.v).map(c=>`<div class="row"><b>${esc(c.k)}<br><small>record ${c.r} pts</small></b>${c.v} victoire${c.v>1?"s":""} / ${c.j}</div>`).join("")||`<p class="small">Pas encore de partie.</p>`}</div>`}).join("")+`<button id="ret">⬅️ Retour</button>`;
