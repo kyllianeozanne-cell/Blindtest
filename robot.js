@@ -136,6 +136,18 @@ function deciderJeu(e,moi,autre){
   case"mensonge":{const auteur=e.ids[e.num%2];
    if(auteur===moi)return e.phrases?null:coup("p"+e.num,4,()=>({phrases:PHRASES_ROBOT[retenir(e.gid+"ph",()=>Math.random()*PHRASES_ROBOT.length|0)+(e.num/2|0)]?.slice()||hasard(PHRASES_ROBOT),faux:2}));
    return e.phrases&&e.choix===null?coup("c"+e.num,entreDeux(4,8),()=>({v:Math.random()*3|0})):null}
+  case"uno":{if(e.tour!==moi)return null;
+   return coup("u"+e.defausse.length+":"+e.mains[moi].length+":"+e.aPioche+":"+e.mains[autre].length,1.6,()=>{
+    const main=e.mains[moi],top=e.defausse[e.defausse.length-1];
+    const ok=main.map((c,i)=>unoJouable(c,top,e.couleur)&&(!e.aPioche||i===main.length-1)?i:-1).filter(i=>i>=0);
+    if(!ok.length)return e.aPioche?{passer:1}:{piocher:1};
+    const normales=ok.filter(i=>main[i][0]!=="N"), i=hasard(normales.length?normales:ok), compte={};
+    main.forEach(c=>{if(c[0]!=="N")compte[c[0]]=(compte[c[0]]||0)+1});
+    return{jouer:i,couleur:Object.keys(compte).sort((a,b)=>compte[b]-compte[a])[0]||"R"}})}
+  case"limite":{
+   if(e.jouees[moi]===undefined)return coup("c"+e.num,entreDeux(3,8),()=>({carte:Math.random()*e.mains[moi].length|0}));
+   if(e.jouees[autre]!==undefined&&e.avis[moi]===undefined)return coup("r"+e.num,entreDeux(3,6),()=>({rire:Math.random()<.6?1:0}));
+   return null}
   case"mots":{const libres=e.mots.map((w,k)=>w.par?-1:k).filter(k=>k>=0);if(!libres.length)return null;
    return coup("m"+libres.length,retenir(e.gid+"mc"+libres.length,()=>entreDeux(18,35)),()=>{const k=hasard(libres);return{k,mot:e.mots[k].m}})}
   case"pendu":{if(e.tour!==moi)return null;
