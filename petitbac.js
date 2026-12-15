@@ -104,7 +104,7 @@ function pbJouer(m){
   champs.forEach(x=>x.disabled=true);$("#stop").disabled=true;$("#t").textContent="Réponses envoyées ✅ On attend…";
   if(hote)recevoirRep(id,r);else pbEnvoi("rep",r)};
  // petit tirage animé avant de commencer
- let k=0;const anim=setInterval(()=>{if(pb.m!==m)return clearInterval(anim);
+ let k=0;const anim=setInterval(()=>{if(pb.m!==m||!$("#lettre"))return clearInterval(anim);
   if(++k<15){$("#lettre").textContent=LETTRES[Math.random()*LETTRES.length|0];return}
   clearInterval(anim);$("#lettre").textContent=m.lettre;champs.forEach(x=>x.disabled=false);$("#stop").disabled=false;
   const debut=Date.now();
@@ -186,7 +186,7 @@ function calculer(){
 }
 function juger(de,{i,k}){
  const r=pb.res;if(pb.vue!=="res"||!r?.cases[i]?.[k])return;
- if(de===i&&Object.keys(r.cases).length>1)return; // on ne valide pas ses propres mots
+ if(de===i&&Object.keys(r.cases).length>1&&!solo)return; // on ne valide pas ses propres mots
  const c=r.cases[i][k];if(!c.mot||!bonneLettre(c.mot,r.lettre))return;
  c.ok=!c.ok;calculer();pbEnvoi("res",r);pbResultats(r);
 }
@@ -207,7 +207,7 @@ function pbResultats(r){
  <p class="small">Touche ✅ / ❌ sur les mots de l'autre pour valider ou refuser.</p><br>
  ${r.cats.map((cat,k)=>`<div class="card"><h2>${esc(cat)}</h2>${ids.map(i=>{const c=r.cases[i][k];
   return `<div class="row"><div style="flex:1"><small>${esc(nomDe(i,r.joueurs))}</small><br><b>${esc(c.mot||"—")}</b><br><small>${esc(c.note)}</small>${c.ok?"":(e=>e?`<br><small class="idee">💡 Exemple : ${esc(e)}</small>`:"")(exemple(cat,r.lettre,ids.map(j=>r.cases[j][k].mot),r.gid))}</div><span>${c.pts} pts</span>
-  <button class="juge" data-i="${esc(i)}" data-k="${k}" ${i===id&&!seul?"disabled":""}>${c.ok?"✅":"❌"}</button></div>`}).join("")}</div>`).join("")}
+  <button class="juge" data-i="${esc(i)}" data-k="${k}" ${i===id&&!seul&&!solo?"disabled":""}>${c.ok?"✅":"❌"}</button></div>`}).join("")}</div>`).join("")}
  <div class="card">${classement(r.totaux,r.joueurs).map(i=>`<div class="row">${avatar(r.joueurs[i]||{})}<b>${esc(nomDe(i,r.joueurs))}</b>+${r.gains[i]||0} → ${r.totaux[i]||0} pts</div><p class="small">${esc(remarque(r,i))}</p>`).join("")}
  ${hote?`<button id="suite">${r.num<r.total?"Lettre suivante ➡️":"Voir le gagnant 🏆"}</button>`:`<p class="small">L'hôte passe à la suite 👑</p>`}</div>`;
  window.scrollTo(0,defil);
